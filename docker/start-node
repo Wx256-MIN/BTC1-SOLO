@@ -1,17 +1,14 @@
 #!/bin/sh
 set -eu
 ENV_FILE=/config/btc1.env
-if [ ! -f "$ENV_FILE" ]; then
-  echo "Missing $ENV_FILE. Create it with BTC1_ADDRESS and DATUM_PASSWORD; see docs/INSTALL.md." >&2
-  exit 78
-fi
-# shellcheck disable=SC1090
+mkdir -p /data /config
+echo "BTC1 Solo: waiting for first-run setup at $ENV_FILE"
+while [ ! -s "$ENV_FILE" ]; do sleep 5; done
 . "$ENV_FILE"
 : "${BTC1_ADDRESS:?Set BTC1_ADDRESS to a valid Bitcoin Purity mainnet payout address}"
 : "${DATUM_PASSWORD:?Set a unique DATUM_PASSWORD}"
 : "${DATUM_PORT:=23334}"
 : "${RPC_USER:=btc1dashboard}"
-mkdir -p /data /config
 if [ ! -f /config/bitcoin.conf ]; then
   RPC_PASSWORD="$(cat /proc/sys/kernel/random/uuid)$(cat /proc/sys/kernel/random/uuid)"
   umask 077
