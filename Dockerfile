@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git cmake build-essential pkgconf python3 libevent-dev zlib1g-dev libboost-dev libcurl4-openssl-dev libjansson-dev libsodium-dev libsqlite3-dev libzmq3-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 RUN git clone --depth 1 --branch "${BTC1_VERSION}" https://github.com/saltduck/bitcoinpurity.git .
-RUN cmake -S . -B build -DBUILD_DATUM=ON -DBUILD_DAEMON=ON -DBUILD_CLI=ON -DBUILD_GUI=OFF -DBUILD_TESTS=OFF -DENABLE_WALLET=OFF -DWITH_SQLITE=OFF -DWITH_BDB=OFF -DWITH_ZMQ=ON -DWITH_MINIUPNPC=OFF
+RUN cmake -S . -B build -DBUILD_DATUM=ON -DBUILD_SV2=OFF -DBUILD_DAEMON=ON -DBUILD_CLI=ON -DBUILD_GUI=OFF -DBUILD_TESTS=OFF -DENABLE_WALLET=OFF -DWITH_SQLITE=OFF -DWITH_BDB=OFF -DWITH_ZMQ=ON -DWITH_MINIUPNPC=OFF
 RUN cmake --build build --parallel 2 && cmake --install build --prefix /opt/btc1
 FROM debian:bookworm-slim AS runtime
 ENV DEBIAN_FRONTEND=noninteractive
