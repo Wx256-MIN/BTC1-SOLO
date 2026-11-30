@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+bitcoin-cli -conf=/config/bitcoin.conf -datadir=/data getblockchaininfo >/dev/null
+bitcoin-cli -conf=/config/bitcoin.conf -datadir=/data getdatuminfo >/dev/null
