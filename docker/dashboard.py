@@ -35,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
                 chain=rpc("getblockchaininfo"); datum=rpc("getdatuminfo")
                 self.respond(200,json.dumps({"ok":True,"configured":True,"checked_at":int(time.time()),"chain":chain,"datum":datum}))
             except Exception as e:
-                self.respond(503,json.dumps({"ok":False,"configured":os.path.isfile(CONF_PATH),"error":str(e),"checked_at":int(time.time())}))
+                self.respond(503,json.dumps({"ok":False,"configured":os.path.isfile(CONF_PATH) or os.path.isfile(ENV_PATH),"error":str(e),"checked_at":int(time.time())}))
         else: self.respond(404,"not found","text/plain")
     def do_POST(self):
         if self.path!="/api/setup": self.respond(404,json.dumps({"ok":False,"error":"Not found"})); return
