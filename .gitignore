@@ -1,0 +1,8 @@
+*.env
+*.conf
+*.cookie
+wallet*
+*.dat
+*.log
+__pycache__/
+.pytest_cache/
