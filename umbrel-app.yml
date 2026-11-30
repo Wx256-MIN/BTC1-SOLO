@@ -1,0 +1,17 @@
+manifestVersion: 1
+id: btc1-solo
+name: BTC1 Solo
+tagline: Bitcoin Purity node and solo mining
+icon: https://raw.githubusercontent.com/Wx256-MIN/BTC1-SOLO/main/umbrel/icon.png
+category: bitcoin
+version: "0.1.0"
+port: 21000
+description: Bitcoin Purity full node with native embedded DATUM Stratum V1 solo mining and a local dashboard.
+developer: Wx256-MIN
+website: https://bitcoinpurity.org
+submitter: Wx256-MIN
+submission: https://github.com/Wx256-MIN/BTC1-SOLO
+repo: https://github.com/Wx256-MIN/BTC1-SOLO
+support: https://github.com/Wx256-MIN/BTC1-SOLO/issues
+gallery: []
+path: ""
