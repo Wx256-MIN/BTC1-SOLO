@@ -49,9 +49,8 @@ class Handler(BaseHTTPRequestHandler):
             password=payload.get("datum_password","")
             if not isinstance(address,str) or not re.fullmatch(r"[A-Za-z0-9]{20,100}",address):
                 raise ValueError("Enter a valid-looking BTC1/Purity mainnet payout address (20–100 letters or numbers).")
-            forbidden=set(chr(x) for x in [32,34,36,39,92,96])
-            if not isinstance(password,str) or len(password)<16 or len(password)>128 or any(ord(c)<33 or ord(c)>126 or c in forbidden for c in password):
-                raise ValueError("DATUM password must be 16–128 printable characters; avoid quotes, backslashes, spaces and shell symbols.")
+            if not isinstance(password,str) or not re.fullmatch(r"[A-Za-z0-9._-]{16,128}",password):
+                raise ValueError("DATUM password must be 16–128 characters using only letters, numbers, dot, underscore or hyphen.")
             os.makedirs("/config",exist_ok=True)
             fd,tmp=tempfile.mkstemp(prefix=".btc1-",dir="/config")
             try:
