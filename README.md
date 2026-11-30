@@ -4,6 +4,14 @@ A self-hosted Bitcoin Purity node with its native embedded DATUM Stratum V1 solo
 
 **Release status: integration scaffold, not production verified.** Multi-architecture Docker builds, Umbrel installation, upstream functional tests and real ASIC acceptance tests are still required.
 
+## Install through the community app store
+
+Add this repository in UmbrelOS under **App Store → ⋯ → Community App Stores**:
+
+`https://github.com/Wx256-MIN/BTC1-SOLO`
+
+The store ID is `wx256-min`; the app package is `wx256-min-btc1-solo` in the matching top-level folder. After adding the store, open **Wx256 MIN** to browse its app listing. This listing fix does not mean the image is ready to install: the multi-architecture image and runtime tests are still pending.
+
 ## Architecture
 - Bitcoin Purity upstream release: v1.2.1 (pinned in Dockerfile).
 - Native embedded DATUM solo mode; Stratum V1 on TCP 23334.
