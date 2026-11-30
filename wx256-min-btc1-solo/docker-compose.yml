@@ -1,0 +1,39 @@
+version: "3.7"
+services:
+  app_proxy:
+    environment:
+      APP_HOST: wx256-min-btc1-dashboard
+      APP_PORT: 21000
+      PROXY_AUTH_ADD: "true"
+    networks:
+      - btc1-internal
+  wx256-min-btc1-node:
+    image: ghcr.io/wx256-min/btc1-solo:edge
+    restart: unless-stopped
+    command: ["/usr/local/bin/start-node"]
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/config:/config
+    ports:
+      - "23334:23334/tcp"
+    networks:
+      - btc1-internal
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/node-health"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+  wx256-min-btc1-dashboard:
+    image: ghcr.io/wx256-min/btc1-solo:edge
+    restart: unless-stopped
+    command: ["/usr/local/bin/start-dashboard"]
+    volumes:
+      - ${APP_DATA_DIR}/config:/config:ro
+    networks:
+      - btc1-internal
+    depends_on:
+      - wx256-min-btc1-node
+networks:
+  btc1-internal:
+    driver: bridge
