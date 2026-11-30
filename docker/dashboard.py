@@ -1,22 +1,29 @@
 #!/usr/bin/env python3
-import base64, json, time
+import base64, json, os, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
+CONF_PATH = "/config/bitcoin.conf"
+
 def read_conf():
+    if not os.path.isfile(CONF_PATH):
+        raise RuntimeError("Node configuration is not generated yet. Create /config/btc1.env with BTC1_ADDRESS and DATUM_PASSWORD, then restart the node.")
     values={}
-    with open("/config/bitcoin.conf",encoding="utf-8") as f:
+    with open(CONF_PATH,encoding="utf-8") as f:
         for line in f:
             line=line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k,v=line.split("=",1); values[k]=v
+    for key in ("rpcuser", "rpcpassword"):
+        if not values.get(key):
+            raise RuntimeError("Node configuration is incomplete: missing " + key)
     return values
 
 def rpc(method):
     conf=read_conf()
     token=base64.b64encode((conf["rpcuser"]+":"+conf["rpcpassword"]).encode()).decode()
     body=json.dumps({"jsonrpc":"1.0","id":"btc1-dashboard","method":method,"params":[]}).encode()
-    req=Request("http://btc1-node:8332/",data=body,headers={"Authorization":"Basic "+token,"Content-Type":"application/json"})
+    req=Request("http://wx256-min-btc1-node:8332/",data=body,headers={"Authorization":"Basic "+token,"Content-Type":"application/json"})
     with urlopen(req,timeout=5) as res:
         obj=json.loads(res.read())
     if obj.get("error"): raise RuntimeError(obj["error"].get("message","RPC error"))
