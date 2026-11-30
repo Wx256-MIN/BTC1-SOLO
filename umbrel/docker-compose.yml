@@ -4,7 +4,8 @@ services:
     environment:
       APP_HOST: btc1-dashboard
       APP_PORT: 21000
-      PROXY_AUTH_ADD: "false"
+      PROXY_AUTH_ADD: "true"
+    networks: [btc1-internal]
   btc1-node:
     image: ghcr.io/wx256-min/btc1-solo:0.1.0
     restart: unless-stopped
