@@ -1,10 +1,10 @@
 manifestVersion: 1
 id: wx256-min-btc1-solo
 category: bitcoin
-name: BTC1 Solo
-version: "0.1.2"
-tagline: Bitcoin Purity node with native DATUM solo mining
-description: Bitcoin Purity full node with embedded DATUM Stratum V1 solo mining and browser-based first-run setup with corrected config-volume permissions. Experimental; verify node sync, DATUM and ASIC behavior before production use.
+name: Bitcoin Purity Node
+version: "0.2.0"
+tagline: Independent Bitcoin Purity full node for Umbrel
+description: Bitcoin Purity full node with persistent blockchain storage and a simple synchronization dashboard. No mining pool, Stratum, wallet or payout features.
 developer: Wx256-MIN
 website: https://bitcoinpurity.org
 repo: https://github.com/Wx256-MIN/BTC1-SOLO
