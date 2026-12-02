@@ -30,7 +30,7 @@ def save_prune(target):
     if not found:new.append("prune="+str(target)+"\n")
     fd,tmp=tempfile.mkstemp(prefix=".btc1-conf-",dir="/config")
     try:
-        os.fchmod(fd,0o600)
+        os.fchmod(fd,0o600);os.fchown(fd,10001,10001)
         with os.fdopen(fd,"w",encoding="utf-8") as f:f.writelines(new);f.flush();os.fsync(f.fileno())
         os.replace(tmp,CONF)
     finally:
