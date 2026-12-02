@@ -22,11 +22,12 @@ services:
       retries: 5
       start_period: 120s
   wx256-min-btc1-dashboard:
+    user: "0:0"
     image: ghcr.io/wx256-min/btc1-solo:edge
     restart: unless-stopped
     command: ["/usr/local/bin/start-dashboard"]
     volumes:
-      - ${APP_DATA_DIR}/config:/config:ro
+      - ${APP_DATA_DIR}/config:/config
     networks: [btc1-internal]
     depends_on: [wx256-min-btc1-node]
 networks:
