@@ -54,11 +54,11 @@ jobs:
       - name: Create multi-architecture tags
         run: |
           docker buildx imagetools create \
-            -t ghcr.io/${{ github.repository_owner }}/btc1-solo:edge \
-            ghcr.io/${{ github.repository_owner }}/btc1-solo:${{ github.sha }}-amd64 \
-            ghcr.io/${{ github.repository_owner }}/btc1-solo:${{ github.sha }}-arm64
+            -t ${{ env.IMAGE_NAME }}:edge \
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}-amd64 \
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}-arm64
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            docker buildx imagetools create -t ghcr.io/${{ github.repository_owner }}/btc1-solo:latest \
-              ghcr.io/${{ github.repository_owner }}/btc1-solo:${{ github.sha }}-amd64 \
-              ghcr.io/${{ github.repository_owner }}/btc1-solo:${{ github.sha }}-arm64
+            docker buildx imagetools create -t ${{ env.IMAGE_NAME }}:latest \
+              ${{ env.IMAGE_NAME }}:${{ github.sha }}-amd64 \
+              ${{ env.IMAGE_NAME }}:${{ github.sha }}-arm64
           fi
