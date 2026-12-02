@@ -2,9 +2,9 @@ manifestVersion: 1
 id: wx256-min-btc1-solo
 category: bitcoin
 name: Bitcoin Purity Node
-version: "0.2.0"
-tagline: Independent Bitcoin Purity full node for Umbrel
-description: Bitcoin Purity full node with persistent blockchain storage and a simple synchronization dashboard. No mining pool, Stratum, wallet or payout features.
+version: "0.3.0"
+tagline: Independent Bitcoin Purity full node
+description: Bitcoin Purity full node with a refined live dashboard and configurable blockchain pruning. No mining pool, Stratum, wallet or payout features.
 developer: Wx256-MIN
 website: https://bitcoinpurity.org
 repo: https://github.com/Wx256-MIN/BTC1-SOLO
