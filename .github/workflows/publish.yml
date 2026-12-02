@@ -39,9 +39,6 @@ jobs:
           tags: ghcr.io/${{ github.repository_owner }}/btc1-solo:${{ github.sha }}-${{ matrix.scope }}
           cache-from: type=gha,scope=btc1-${{ matrix.scope }}
           cache-to: type=gha,mode=max,scope=btc1-${{ matrix.scope }}
-      - name: Export image digest
-        run: echo "digest=$(docker buildx imagetools inspect ghcr.io/${{ github.repository_owner }}/btc1-solo:${{ github.sha }}-${{ matrix.scope }} --format '{{json .Manifest}}' | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-        id: digest
   manifest:
     needs: build
     runs-on: ubuntu-24.04
