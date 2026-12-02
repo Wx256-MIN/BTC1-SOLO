@@ -1,33 +1,22 @@
-# Installation and first run
+# Bitcoin Purity Node — install and verify
 
-## Status warning
-This is an experimental integration. The container image build does not prove upstream DATUM behavior, a clean Umbrel installation, chain synchronization or ASIC share acceptance. Verify all of those before production use.
+1. Add the Wx256 MIN community app store in Umbrel.
+2. Install **Bitcoin Purity Node**.
+3. Open the dashboard. It should report node connection, chain name, block height, sync progress and peer count.
+4. Leave the app running until initial synchronization completes.
 
-## First-run setup
-1. Add the Wx256 MIN community app store and install BTC1 Solo.
-2. Open BTC1 Solo in Umbrel. The dashboard displays a first-time setup form if no node configuration exists.
-3. Enter a public Bitcoin Purity mainnet payout address and a unique DATUM password (16–128 characters; letters, numbers, dot, underscore or hyphen).
-4. Submit once. The dashboard writes the config into the app's persistent config directory with restrictive permissions. The node container waits for this file and then generates `bitcoin.conf`.
-5. Keep the dashboard open and allow the node to start and synchronize. Do not delete app data during setup or upgrades.
+## Storage
+This is an unpruned full node. Ensure ample free disk space before installing. Blockchain data is stored in the app's persistent `data` directory; configuration is stored separately in `config`. Do not delete either directory when updating.
 
-The setup endpoint refuses to overwrite an existing `btc1.env` or `bitcoin.conf`. Back up the app config and blockchain data before any manual recovery. The password is not returned by the status API. The dashboard is intended to be accessed through Umbrel's authenticated app proxy.
-
-## Prerequisites
-- UmbrelOS 1.7.4.
-- Several hundred GB or more of free persistent storage; this app uses an unpruned full node configuration.
-- A valid Bitcoin Purity mainnet payout address.
-- A unique DATUM password.
-- ASIC connected on a trusted LAN.
-
-## Miner
-Pool: `stratum+tcp://UMBREL_LAN_IP:23334`
-Worker: `miner.nano3s` (or another `miner.<worker>` label)
-Password: the DATUM password entered during setup.
-
-Stratum V1 is plaintext. Restrict access to a trusted LAN or VPN. Do not forward port 23334 from your router to the public internet.
+## Network and security
+RPC port 8332 is only reachable on the app's private Docker network and is not published to the LAN. The app exposes its dashboard through Umbrel's authenticated proxy. P2P port 8333 is not published in this initial node-only build; peer connectivity uses the node's internal outbound networking.
 
 ## Verify
-Confirm the dashboard reports the intended Purity chain, completes initial block download, reports DATUM running and requires authentication. Then connect one miner and confirm accepted shares before adding more devices.
+- Dashboard API `/api/status` returns `ok: true`.
+- `chain` identifies the intended Bitcoin Purity network.
+- `blocks` and `headers` increase during initial synchronization.
+- `verificationprogress` approaches 1.0 and `initialblockdownload` becomes false.
+- The container health check succeeds using `getblockchaininfo`.
 
-## Rollback
-Stop the app before changing or removing it. Back up the app data directory (blockchain and config) before upgrades. Do not point Bitcoin Core or another fork at this data directory.
+## Scope
+Mining, Stratum, DATUM, wallet, payout and pool configuration are intentionally absent. They will be considered only after node installation, synchronization and restart persistence have been verified.
