@@ -7,27 +7,26 @@ services:
       PROXY_AUTH_ADD: "true"
     networks: [btc1-internal]
   wx256-min-btc1-node:
+    user: "0:0"
     image: ghcr.io/wx256-min/btc1-solo:edge
     restart: unless-stopped
     command: ["/usr/local/bin/start-node"]
     volumes:
       - ${APP_DATA_DIR}/data:/data
       - ${APP_DATA_DIR}/config:/config
-    ports: ["23334:23334/tcp"]
     networks: [btc1-internal]
     healthcheck:
-      test: ["CMD", "/usr/local/bin/node-health"]
+      test: ["CMD","/usr/local/bin/node-health"]
       interval: 60s
       timeout: 10s
       retries: 5
       start_period: 120s
   wx256-min-btc1-dashboard:
-    user: "0:0"
     image: ghcr.io/wx256-min/btc1-solo:edge
     restart: unless-stopped
     command: ["/usr/local/bin/start-dashboard"]
     volumes:
-      - ${APP_DATA_DIR}/config:/config
+      - ${APP_DATA_DIR}/config:/config:ro
     networks: [btc1-internal]
     depends_on: [wx256-min-btc1-node]
 networks:
