@@ -7,6 +7,8 @@ on:
 permissions:
   contents: read
   packages: write
+env:
+  IMAGE_NAME: ghcr.io/wx256-min/btc1-solo
 concurrency:
   group: btc1-node-image-${{ github.ref }}
   cancel-in-progress: true
@@ -36,7 +38,7 @@ jobs:
           context: .
           platforms: ${{ matrix.platform }}
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/btc1-solo:${{ github.sha }}-${{ matrix.scope }}
+          tags: ${{ env.IMAGE_NAME }}:${{ github.sha }}-${{ matrix.scope }}
           cache-from: type=gha,scope=btc1-${{ matrix.scope }}
           cache-to: type=gha,mode=max,scope=btc1-${{ matrix.scope }}
   manifest:
