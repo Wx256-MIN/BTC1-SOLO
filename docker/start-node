@@ -1,14 +1,6 @@
 #!/bin/sh
 set -eu
-ENV_FILE=/config/btc1.env
 mkdir -p /data /config
-echo "BTC1 Solo: waiting for first-run setup at $ENV_FILE"
-while [ ! -s "$ENV_FILE" ]; do sleep 5; done
-. "$ENV_FILE"
-: "${BTC1_ADDRESS:?Set BTC1_ADDRESS to a valid Bitcoin Purity mainnet payout address}"
-: "${DATUM_PASSWORD:?Set a unique DATUM_PASSWORD}"
-: "${DATUM_PORT:=23334}"
-: "${RPC_USER:=btc1dashboard}"
 if [ ! -f /config/bitcoin.conf ]; then
   RPC_PASSWORD="$(cat /proc/sys/kernel/random/uuid)$(cat /proc/sys/kernel/random/uuid)"
   umask 077
@@ -20,23 +12,13 @@ listen=1
 port=8333
 rpcbind=0.0.0.0
 rpcport=8332
-rpcuser=${RPC_USER}
+rpcuser=btc1dashboard
 rpcpassword=${RPC_PASSWORD}
 rpcallowip=172.16.0.0/12
 disablewallet=1
 dbcache=512
 maxmempool=300
 prune=0
-datum=1
-datumlisten=0.0.0.0
-datumport=${DATUM_PORT}
-datumauth=1
-datumuser=miner
-datumpassword=${DATUM_PASSWORD}
-datumaddress=${BTC1_ADDRESS}
-datumdiff=262144
-datummaxclients=16
-datummaxperip=4
 EOF
   chmod 600 /config/bitcoin.conf
 fi
