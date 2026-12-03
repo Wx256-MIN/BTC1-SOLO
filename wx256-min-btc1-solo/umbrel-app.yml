@@ -2,7 +2,7 @@ manifestVersion: 1
 id: wx256-min-btc1-solo
 category: bitcoin
 name: Bitcoin Purity Node
-version: "0.3.1"
+version: "0.3.2"
 tagline: Independent Bitcoin Purity full node
 description: Bitcoin Purity full node with a refined live dashboard and configurable blockchain pruning. No mining pool, Stratum, wallet or payout features.
 developer: Wx256-MIN
