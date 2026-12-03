@@ -2,12 +2,16 @@ manifestVersion: 1
 id: wx256-min-btc1-pool
 category: bitcoin
 name: Bitcoin Purity Mining Pool
-version: "0.1.0"
+version: "0.1.1"
 tagline: Self-hosted Stratum V1 solo and private mining pool
+icon: https://raw.githubusercontent.com/Wx256-MIN/BTC1-SOLO/main/wx256-min-btc1-pool/icon.svg
 description: Self-hosted Stratum V1 mining pool for Bitcoin Purity. Connects to your Bitcoin Purity Node via RPC with no duplicate blockchain download, serves Stratum V1 work with VarDiff and version rolling, tracks worker shares, hashrate and best difficulty, and submits solved blocks directly to your node.
 developer: Wx256-MIN
 website: https://bitcoinpurity.org
+submitter: Wx256-MIN
+submission: https://github.com/Wx256-MIN/BTC1-SOLO
 repo: https://github.com/Wx256-MIN/BTC1-SOLO
 support: https://github.com/Wx256-MIN/BTC1-SOLO/issues
 port: 21001
 gallery: []
+path: ""

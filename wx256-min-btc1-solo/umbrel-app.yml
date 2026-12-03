@@ -2,12 +2,16 @@ manifestVersion: 1
 id: wx256-min-btc1-solo
 category: bitcoin
 name: Bitcoin Purity Node
-version: "0.3.3"
+version: "0.3.4"
 tagline: Independent Bitcoin Purity full node
+icon: https://raw.githubusercontent.com/Wx256-MIN/BTC1-SOLO/main/wx256-min-btc1-solo/icon.svg
 description: Bitcoin Purity full node with a refined live dashboard, configurable blockchain pruning and private Umbrel-network RPC access for the companion Bitcoin Purity Mining Pool app. No built-in wallet or payout features.
 developer: Wx256-MIN
 website: https://bitcoinpurity.org
+submitter: Wx256-MIN
+submission: https://github.com/Wx256-MIN/BTC1-SOLO
 repo: https://github.com/Wx256-MIN/BTC1-SOLO
 support: https://github.com/Wx256-MIN/BTC1-SOLO/issues
 port: 21000
 gallery: []
+path: ""

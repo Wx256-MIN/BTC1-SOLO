@@ -318,7 +318,12 @@ class TestEndToEndStratum(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(dup_share["result"])
                 self.assertEqual(dup_share["error"][0], 22)
 
-                # Verify REST dashboard status endpoint
+                # Verify REST dashboard status & favicon endpoints
+                fav_resp = await asyncio.to_thread(
+                    lambda: urlopen(f"http://127.0.0.1:{web_port}/favicon.svg", timeout=5)
+                )
+                self.assertEqual(fav_resp.status, 200)
+                self.assertIn("image/svg+xml", fav_resp.headers.get("Content-Type", ""))
                 status_data = await asyncio.to_thread(
                     lambda: json.loads(
                         urlopen(f"http://127.0.0.1:{web_port}/api/status", timeout=5).read()

@@ -35,6 +35,7 @@ def save_prune(target):
         os.replace(tmp,CONF)
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
+FAVICON_SVG=b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="48" fill="#171717"/><circle cx="128" cy="128" r="82" fill="none" stroke="#f7931a" stroke-width="18"/><path d="M111 67v122m32-122v122M80 99h87c33 0 33 49 0 49H80m0-49h72c32 0 32 47 0 47H80" fill="none" stroke="#f7931a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 class Handler(BaseHTTPRequestHandler):
     def send(self,status,data,kind="application/json"):
         raw=data if isinstance(data,bytes) else data.encode()
@@ -42,6 +43,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path=="/":
             with open("/opt/index.html","rb") as f:self.send(200,f.read(),"text/html; charset=utf-8")
+        elif self.path in ("/favicon.svg","/favicon.ico"):
+            self.send(200,FAVICON_SVG,"image/svg+xml")
         elif self.path=="/api/status":
             try:
                 node=rpc("getblockchaininfo");net=rpc("getnetworkinfo");c=config()

@@ -14,6 +14,13 @@ from .storage import PoolStore
 from .stratum import StratumPoolServer
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+FAVICON_SVG = (
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">'
+    b'<rect width="256" height="256" rx="48" fill="#171717"/>'
+    b'<circle cx="128" cy="128" r="82" fill="none" stroke="#f7931a" stroke-width="14" stroke-dasharray="16 12"/>'
+    b'<path d="M84 172L166 90M118 76c26-2 52 14 62 36M146 68l30 30" fill="none" stroke="#f7931a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>'
+    b'<circle cx="84" cy="172" r="10" fill="#f7931a"/></svg>'
+)
 
 
 class PoolWebServer:
@@ -66,6 +73,8 @@ class PoolWebServer:
                     index_path = os.path.join(STATIC_DIR, "index.html")
                     with open(index_path, "rb") as f:
                         self._send(200, f.read(), "text/html; charset=utf-8")
+                elif self.path in ("/favicon.svg", "/favicon.ico"):
+                    self._send(200, FAVICON_SVG, "image/svg+xml")
                 elif self.path == "/api/health":
                     self._send(200, json.dumps({"ok": True}))
                 elif self.path == "/api/status":
