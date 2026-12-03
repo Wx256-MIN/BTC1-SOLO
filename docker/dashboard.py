@@ -47,6 +47,11 @@ class Handler(BaseHTTPRequestHandler):
                 node=rpc("getblockchaininfo");net=rpc("getnetworkinfo");c=config()
                 self.send(200,json.dumps({"ok":True,"checked_at":int(time.time()),"node":node,"network":net,"prune_target_mib":int(c.get("prune","0"))}))
             except Exception as e:self.send(503,json.dumps({"ok":False,"error":str(e),"checked_at":int(time.time())}))
+        elif self.path=="/api/rpc":
+            try:
+                c=config()
+                self.send(200,json.dumps({"ok":True,"host":"wx256-min-btc1-node","port":int(c.get("rpcport","8332")),"user":c.get("rpcuser",""),"password":c.get("rpcpassword","")}))
+            except Exception as e:self.send(503,json.dumps({"ok":False,"error":str(e)}))
         else:self.send(404,"Not found","text/plain")
     def do_POST(self):
         if self.path!="/api/pruning":self.send(404,{"ok":False,"error":"Not found"});return

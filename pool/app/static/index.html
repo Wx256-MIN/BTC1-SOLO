@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Bitcoin Purity Mining Pool</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2b;--line:#26334b;--muted:#9aa9bf;--text:#edf3ff;--accent:#f5a623;--green:#43d6a0;--red:#ff7585;--warn:#fbbf24}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1a2944 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+    .wrap{max-width:1120px;margin:auto;padding:30px 22px 56px}
+    .top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+    .mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#ffbf57,#e88914);display:grid;place-items:center;color:#161b27;font-size:24px;font-weight:900;box-shadow:0 8px 30px #f5a62330}
+    .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    h1{font-size:25px;line-height:1.2;margin:2px 0}
+    h2{font-size:17px;margin:0 0 6px}
+    .sub{color:var(--muted);margin:3px 0 0}
+    .statusbar{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#111d2d;border:1px solid var(--line);border-radius:14px;margin:18px 0}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 4px #9aa9bf18;flex:0 0 auto}
+    .dot.good{background:var(--green);box-shadow:0 0 0 4px #43d6a018}
+    .dot.warn{background:var(--warn);box-shadow:0 0 0 4px #fbbf2418}
+    .dot.bad{background:var(--red);box-shadow:0 0 0 4px #ff758518}
+    .statusright{margin-left:auto;color:var(--muted);font-size:12px}
+    .banner{padding:12px 15px;border-radius:12px;border:1px solid #f5a62355;background:#f5a62314;color:#ffdca0;font-size:13px;margin-bottom:16px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+    .panel{background:linear-gradient(145deg,#151f32,#101827);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 12px 32px #0002}
+    .metric small,.muted{color:var(--muted)}
+    .metric .val{font-size:24px;font-weight:720;letter-spacing:-.04em;margin-top:8px;overflow-wrap:anywhere}
+    .metric .hint{font-size:12px;color:var(--muted);margin-top:3px}
+    .section{margin-top:18px}
+    .table-wrap{overflow-x:auto}
+    .table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+    .table th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 8px 10px 0;border-bottom:1px solid #26334b}
+    .table td{padding:11px 8px 11px 0;border-bottom:1px solid #26334b;vertical-align:middle}
+    .table tr:last-child td{border:0}
+    .right{text-align:right;overflow-wrap:anywhere}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#26334b;color:var(--text)}
+    .pill.good{background:#43d6a022;color:var(--green)}
+    .pill.bad{background:#ff758522;color:var(--red)}
+    .stratum-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;background:#0c1423;border:1px solid #35435d;border-radius:12px}
+    .stratum-url{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:14px;color:#ffdca0;word-break:break-all}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field.full{grid-column:1 / -1}
+    label{font-size:12px;color:var(--muted);font-weight:600}
+    input,select,button{font:inherit;border-radius:10px;padding:10px 12px;border:1px solid #35435d;background:#0c1423;color:var(--text)}
+    input:focus,select:focus{outline:none;border-color:var(--accent)}
+    .check{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;color:var(--text)}
+    .check input{width:16px;height:16px;padding:0}
+    .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    button{background:var(--accent);border-color:transparent;color:#1a1b20;font-weight:750;cursor:pointer}
+    button.secondary{background:#18243a;border:1px solid #35435d;color:var(--text);font-weight:650}
+    button:disabled{opacity:.55;cursor:default}
+    .note{font-size:12px;color:var(--muted);margin-top:10px}
+    .toast{margin-top:12px;font-size:13px}
+    .goodtext{color:var(--green)}
+    .badtext{color:var(--red)}
+    footer{margin-top:22px;color:var(--muted);font-size:12px}
+    @media(max-width:780px){.wrap{padding:22px 15px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.statusright{display:none}}
+    @media(max-width:420px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="mark">⛏</div>
+      <div>
+        <div class="eyebrow">Wx256 MIN · Umbrel Mining Pool</div>
+        <h1>Bitcoin Purity Mining Pool</h1>
+        <p class="sub">Self-hosted Stratum V1 solo &amp; private pool</p>
+      </div>
+    </header>
+
+    <div class="statusbar">
+      <span id="dot" class="dot"></span>
+      <strong id="state">Connecting to pool</strong>
+      <span id="updated" class="statusright">Loading…</span>
+    </div>
+
+    <div id="setupBanner" class="banner" hidden></div>
+
+    <section class="grid">
+      <div class="panel metric">
+        <small>Pool hashrate (5m)</small>
+        <div id="hashrate" class="val">—</div>
+        <div id="hashrate15" class="hint">15m avg: —</div>
+      </div>
+      <div class="panel metric">
+        <small>Active workers</small>
+        <div id="workersCount" class="val">—</div>
+        <div id="clientsHint" class="hint">0 Stratum clients</div>
+      </div>
+      <div class="panel metric">
+        <small>Best share difficulty</small>
+        <div id="bestDiff" class="val">—</div>
+        <div id="sharesHint" class="hint">0 accepted · 0 rejected</div>
+      </div>
+      <div class="panel metric">
+        <small>Blocks found</small>
+        <div id="blocksFound" class="val">—</div>
+        <div id="heightHint" class="hint">Height —</div>
+      </div>
+    </section>
+
+    <section class="panel section">
+      <h2>Connect your ASICs (Stratum V1)</h2>
+      <p class="muted">Point your Bitaxe, NerdAxe, Antminer, or Whatsminer to this Stratum endpoint on your LAN.</p>
+      <div class="stratum-box">
+        <span id="stratumUrl" class="stratum-url">stratum+tcp://localhost:3333</span>
+        <button id="copyStratum" class="secondary" type="button">Copy Stratum URL</button>
+      </div>
+      <p class="note">
+        Worker username: <span class="mono">rig01</span> (uses Pool Payout Address) or
+        <span class="mono">&lt;bc1_payout_address&gt;.rig01</span> when per-worker addresses are enabled.
+        Password: <span class="mono" id="passHint">x</span>.
+      </p>
+    </section>
+
+    <section class="panel section">
+      <h2>Workers</h2>
+      <p class="muted">Live Stratum sessions and historical worker statistics.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Worker</th>
+              <th>Status</th>
+              <th>Hashrate (5m)</th>
+              <th>Difficulty</th>
+              <th>Shares (Acc / Rej)</th>
+              <th>Best Diff</th>
+              <th class="right">Last Share</th>
+            </tr>
+          </thead>
+          <tbody id="workersBody">
+            <tr><td colspan="7" class="muted">No workers connected yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel section">
+      <h2>Found blocks</h2>
+      <p class="muted">Blocks solved by your miners and submitted to your Bitcoin Purity node.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Height</th>
+              <th>Block Hash</th>
+              <th>Worker</th>
+              <th>Reward</th>
+              <th>Status</th>
+              <th class="right">Found</th>
+            </tr>
+          </thead>
+          <tbody id="blocksBody">
+            <tr><td colspan="6" class="muted">No blocks found yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel section">
+      <h2>Node RPC &amp; pool settings</h2>
+      <p class="muted">Connect to your local <strong>Bitcoin Purity Node</strong> (<span class="mono">wx256-min-btc1-node</span>) or another RPC node on your LAN.</p>
+      <form id="settingsForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="rpc_host">Node RPC host</label>
+            <input id="rpc_host" type="text" placeholder="wx256-min-btc1-node" required>
+          </div>
+          <div class="field">
+            <label for="rpc_port">Node RPC port</label>
+            <input id="rpc_port" type="number" min="1" max="65535" value="8332" required>
+          </div>
+          <div class="field">
+            <label for="rpc_user">RPC username</label>
+            <input id="rpc_user" type="text" placeholder="btc1dashboard">
+          </div>
+          <div class="field">
+            <label for="rpc_password">RPC password <span id="rpcPassState" class="muted"></span></label>
+            <input id="rpc_password" type="password" placeholder="Paste password from Bitcoin Purity Node">
+          </div>
+          <div class="field full">
+            <label for="payout_address">Default payout address (Bitcoin Purity)</label>
+            <input id="payout_address" type="text" placeholder="bc1q...">
+          </div>
+          <div class="field">
+            <label for="coinbase_tag">Coinbase signature tag</label>
+            <input id="coinbase_tag" type="text" maxlength="64" placeholder="/Wx256-MIN/">
+          </div>
+          <div class="field">
+            <label for="start_difficulty">Start share difficulty</label>
+            <input id="start_difficulty" type="number" step="any" min="0.001" value="1024">
+          </div>
+          <div class="field">
+            <label for="min_difficulty">Min share difficulty</label>
+            <input id="min_difficulty" type="number" step="any" min="0.001" value="1">
+          </div>
+          <div class="field">
+            <label for="max_difficulty">Max share difficulty</label>
+            <input id="max_difficulty" type="number" step="any" min="1" value="1000000000">
+          </div>
+          <div class="field">
+            <label for="vardiff_target_seconds">VarDiff target (seconds / share)</label>
+            <input id="vardiff_target_seconds" type="number" min="4" max="300" value="15">
+          </div>
+          <div class="field">
+            <label for="pool_password">Optional Stratum worker password <span id="poolPassState" class="muted"></span></label>
+            <input id="pool_password" type="password" placeholder="Leave blank if auth disabled">
+          </div>
+          <div class="field full">
+            <label class="check"><input id="allow_worker_address" type="checkbox"> Allow miners to set payout address in worker name (<span class="mono">address.worker</span>)</label>
+            <label class="check"><input id="require_auth" type="checkbox"> Require worker password on <span class="mono">mining.authorize</span></label>
+          </div>
+        </div>
+        <div class="btnrow">
+          <button id="testRpcBtn" class="secondary" type="button">Test RPC connection</button>
+          <button id="saveBtn" type="submit">Save settings</button>
+        </div>
+        <div id="formMsg" class="toast" role="status"></div>
+      </form>
+    </section>
+
+    <footer>Stratum V1 runs on TCP port 3333 (plaintext LAN/VPN). Always verify your Bitcoin Purity payout address before mining.</footer>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let formInitialized = false;
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function fmtHashrate(hps) {
+      const v = Number(hps || 0);
+      if (v <= 0) return '0 H/s';
+      const units = ['H/s', 'kH/s', 'MH/s', 'GH/s', 'TH/s', 'PH/s', 'EH/s'];
+      let idx = 0;
+      let val = v;
+      while (val >= 1000 && idx < units.length - 1) {
+        val /= 1000;
+        idx++;
+      }
+      return val.toFixed(val >= 100 ? 1 : 2) + ' ' + units[idx];
+    }
+
+    function fmtDiff(d) {
+      const v = Number(d || 0);
+      if (v <= 0) return '0';
+      if (v >= 1e12) return (v / 1e12).toFixed(2) + ' T';
+      if (v >= 1e9) return (v / 1e9).toFixed(2) + ' G';
+      if (v >= 1e6) return (v / 1e6).toFixed(2) + ' M';
+      if (v >= 1e3) return (v / 1e3).toFixed(2) + ' K';
+      return v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString();
+    }
+
+    function fmtAgo(ts) {
+      if (!ts) return 'Never';
+      const sec = Math.max(0, Math.floor(Date.now() / 1000 - ts));
+      if (sec < 60) return sec + 's ago';
+      if (sec < 3600) return Math.floor(sec / 60) + 'm ago';
+      if (sec < 86400) return Math.floor(sec / 3600) + 'h ago';
+      return Math.floor(sec / 86400) + 'd ago';
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function populateForm(cfg) {
+      if (!cfg) return;
+      $('rpc_host').value = cfg.rpc_host || 'wx256-min-btc1-node';
+      $('rpc_port').value = cfg.rpc_port || 8332;
+      $('rpc_user').value = cfg.rpc_user || '';
+      $('rpcPassState').textContent = cfg.rpc_password_set ? '(saved)' : '(not set)';
+      $('payout_address').value = cfg.payout_address || '';
+      $('coinbase_tag').value = cfg.coinbase_tag || '';
+      $('start_difficulty').value = cfg.start_difficulty ?? 1024;
+      $('min_difficulty').value = cfg.min_difficulty ?? 1;
+      $('max_difficulty').value = cfg.max_difficulty ?? 1000000000;
+      $('vardiff_target_seconds').value = cfg.vardiff_target_seconds ?? 15;
+      $('allow_worker_address').checked = !!cfg.allow_worker_address;
+      $('require_auth').checked = !!cfg.require_auth;
+      $('poolPassState').textContent = cfg.pool_password_set ? '(saved)' : '';
+    }
+
+    async function refresh() {
+      try {
+        const r = await fetch('/api/status', { cache: 'no-store' });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw Error(d.error || 'Pool unavailable');
+
+        const node = d.node || {};
+        const pool = d.pool || {};
+        const stats = d.stats || {};
+        const cfg = d.config || {};
+
+        $('stratumUrl').textContent = `stratum+tcp://${window.location.hostname}:${pool.stratum_port || 3333}`;
+        $('passHint').textContent = cfg.require_auth ? 'your configured pool password' : 'x';
+
+        if (!formInitialized) {
+          populateForm(cfg);
+          formInitialized = true;
+        } else {
+          $('rpcPassState').textContent = cfg.rpc_password_set ? '(saved)' : '(not set)';
+          $('poolPassState').textContent = cfg.pool_password_set ? '(saved)' : '';
+        }
+
+        const warnings = [];
+        if (!node.connected) warnings.push(`Node RPC disconnected: ${node.error || 'configure RPC settings below'}`);
+        else if (node.initialblockdownload) warnings.push(`Node is syncing (${(100 * (node.verificationprogress || 0)).toFixed(2)}%) — mining templates activate once synced`);
+        else if (!node.gbt_ready && node.error) warnings.push(`Block template unavailable: ${node.error}`);
+        if (!pool.payout_configured && !pool.allow_worker_address) warnings.push('Configure a Default Payout Address below before miners authorize');
+
+        const banner = $('setupBanner');
+        if (warnings.length) {
+          banner.hidden = false;
+          banner.textContent = warnings.join(' · ');
+        } else {
+          banner.hidden = true;
+        }
+
+        if (!node.connected) {
+          $('dot').className = 'dot bad';
+          $('state').textContent = 'Waiting for Bitcoin Purity Node RPC';
+        } else if (!node.gbt_ready || (!pool.payout_configured && !pool.allow_worker_address)) {
+          $('dot').className = 'dot warn';
+          $('state').textContent = node.initialblockdownload ? 'Node online · Syncing' : 'Pool ready · Setup needed';
+        } else {
+          $('dot').className = 'dot good';
+          $('state').textContent = `Pool online · ${node.chain || 'mainnet'} height ${fmtNum(pool.current_height)}`;
+        }
+
+        $('hashrate').textContent = fmtHashrate(stats.hashrate_5m);
+        $('hashrate15').textContent = '15m avg: ' + fmtHashrate(stats.hashrate_15m);
+        $('workersCount').textContent = fmtNum(pool.active_workers);
+        $('clientsHint').textContent = `${fmtNum(pool.connected_clients)} Stratum client(s)`;
+        $('bestDiff').textContent = fmtDiff(stats.best_difficulty);
+        $('sharesHint').textContent = `${fmtNum(stats.accepted_shares)} accepted · ${fmtNum(stats.rejected_shares)} rejected`;
+        $('blocksFound').textContent = fmtNum(stats.blocks_found);
+        $('heightHint').textContent = `Height ${fmtNum(pool.current_height)} · Net diff ${fmtDiff(pool.network_difficulty)}`;
+        $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+        const activeMap = new Map();
+        for (const s of (d.active_sessions || [])) {
+          const cur = activeMap.get(s.worker) || { count: 0, diff: s.difficulty, ua: s.user_agent };
+          cur.count += 1;
+          cur.diff = s.difficulty;
+          if (!cur.ua && s.user_agent) cur.ua = s.user_agent;
+          activeMap.set(s.worker, cur);
+        }
+
+        const workers = d.workers || [];
+        const tbody = $('workersBody');
+        if (!workers.length && !activeMap.size) {
+          tbody.innerHTML = '<tr><td colspan="7" class="muted">No workers connected yet.</td></tr>';
+        } else {
+          const seenNames = new Set();
+          const rows = [];
+          for (const w of workers) {
+            seenNames.add(w.name);
+            const live = activeMap.get(w.name);
+            const status = live ? `<span class="pill good">Online (${live.count})</span>` : '<span class="pill">Offline</span>';
+            const diff = live ? live.diff : w.last_difficulty;
+            rows.push(`<tr>
+              <td><div class="mono">${esc(w.name)}</div><div class="muted" style="font-size:12px">${esc(live?.ua || w.user_agent || '')}</div></td>
+              <td>${status}</td>
+              <td>${fmtHashrate(w.hashrate_5m)}</td>
+              <td>${fmtDiff(diff)}</td>
+              <td>${fmtNum(w.accepted_shares)} / ${fmtNum(w.rejected_shares)}</td>
+              <td>${fmtDiff(w.best_difficulty)}</td>
+              <td class="right">${fmtAgo(w.last_share_at)}</td>
+            </tr>`);
+          }
+          for (const [name, live] of activeMap.entries()) {
+            if (seenNames.has(name)) continue;
+            rows.push(`<tr>
+              <td><div class="mono">${esc(name)}</div><div class="muted" style="font-size:12px">${esc(live.ua || '')}</div></td>
+              <td><span class="pill good">Online (${live.count})</span></td>
+              <td>0 H/s</td>
+              <td>${fmtDiff(live.diff)}</td>
+              <td>0 / 0</td>
+              <td>0</td>
+              <td class="right">Waiting</td>
+            </tr>`);
+          }
+          tbody.innerHTML = rows.join('');
+        }
+
+        const blocks = d.blocks || [];
+        const bbody = $('blocksBody');
+        if (!blocks.length) {
+          bbody.innerHTML = '<tr><td colspan="6" class="muted">No blocks found yet.</td></tr>';
+        } else {
+          bbody.innerHTML = blocks.map(b => `<tr>
+            <td>${fmtNum(b.height)}</td>
+            <td class="mono">${esc(b.block_hash.slice(0, 18))}…</td>
+            <td class="mono">${esc(b.worker)}</td>
+            <td>${(Number(b.reward_sats || 0) / 1e8).toFixed(8)}</td>
+            <td><span class="pill ${b.status === 'accepted' ? 'good' : 'bad'}">${esc(b.status)}</span></td>
+            <td class="right">${fmtAgo(b.found_at)}</td>
+          </tr>`).join('');
+        }
+      } catch (e) {
+        $('dot').className = 'dot bad';
+        $('state').textContent = 'Pool server unavailable';
+        $('updated').textContent = e.message;
+      }
+    }
+
+    function readFormPayload() {
+      return {
+        rpc_host: $('rpc_host').value.trim(),
+        rpc_port: Number($('rpc_port').value),
+        rpc_user: $('rpc_user').value.trim(),
+        rpc_password: $('rpc_password').value,
+        payout_address: $('payout_address').value.trim(),
+        coinbase_tag: $('coinbase_tag').value.trim(),
+        start_difficulty: Number($('start_difficulty').value),
+        min_difficulty: Number($('min_difficulty').value),
+        max_difficulty: Number($('max_difficulty').value),
+        vardiff_target_seconds: Number($('vardiff_target_seconds').value),
+        allow_worker_address: $('allow_worker_address').checked,
+        require_auth: $('require_auth').checked,
+        pool_password: $('pool_password').value,
+      };
+    }
+
+    $('copyStratum').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('stratumUrl').textContent);
+        $('copyStratum').textContent = 'Copied!';
+        setTimeout(() => { $('copyStratum').textContent = 'Copy Stratum URL'; }, 1500);
+      } catch (_) {}
+    });
+
+    $('testRpcBtn').addEventListener('click', async () => {
+      const m = $('formMsg'), b = $('testRpcBtn');
+      b.disabled = true;
+      m.className = 'toast';
+      m.textContent = 'Testing RPC connection…';
+      try {
+        const r = await fetch('/api/rpc/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(readFormPayload()),
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw Error(d.error || 'RPC test failed');
+        m.className = 'toast goodtext';
+        m.textContent = `Connected to ${d.subversion || 'node'} (${d.chain}) at height ${fmtNum(d.blocks)} (${d.connections} peers).`;
+      } catch (e) {
+        m.className = 'toast badtext';
+        m.textContent = e.message;
+      } finally {
+        b.disabled = false;
+      }
+    });
+
+    $('settingsForm').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const m = $('formMsg'), b = $('saveBtn');
+      b.disabled = true;
+      m.className = 'toast';
+      m.textContent = 'Saving…';
+      try {
+        const r = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(readFormPayload()),
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw Error(d.error || 'Failed to save settings');
+        $('rpc_password').value = '';
+        $('pool_password').value = '';
+        populateForm(d.config);
+        m.className = 'toast goodtext';
+        m.textContent = d.message;
+        refresh();
+      } catch (e) {
+        m.className = 'toast badtext';
+        m.textContent = e.message;
+      } finally {
+        b.disabled = false;
+      }
+    });
+
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>

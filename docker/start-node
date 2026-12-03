@@ -20,11 +20,14 @@ rpcport=8332
 rpcuser=btc1dashboard
 rpcpassword=${RPC_PASSWORD}
 rpcallowip=172.16.0.0/12
+rpcallowip=10.21.0.0/16
 disablewallet=1
 dbcache=512
 maxmempool=300
 prune=0
 EOF
   chmod 600 /config/bitcoin.conf
+elif ! grep -q '^rpcallowip=10\.21\.0\.0/16$' /config/bitcoin.conf; then
+  printf '\nrpcallowip=10.21.0.0/16\n' >> /config/bitcoin.conf
 fi
 exec bitcoind -conf=/config/bitcoin.conf -datadir=/data -printtoconsole

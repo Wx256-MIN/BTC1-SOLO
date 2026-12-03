@@ -1,18 +1,34 @@
-# Bitcoin Purity Node for UmbrelOS
+# Bitcoin Purity Apps for UmbrelOS
 
-A node-only Bitcoin Purity full-node app for UmbrelOS 1.7.4. Mining, Stratum, DATUM, wallet and payout features are intentionally excluded from this phase.
+Community App Store (`Wx256 MIN`) providing two companion apps for Bitcoin Purity on UmbrelOS 1.7.4:
+
+1. **Bitcoin Purity Node** (`wx256-min-btc1-solo`) — Independent Bitcoin Purity full-node app (`v1.2.1` upstream) with live dashboard and configurable pruning.
+2. **Bitcoin Purity Mining Pool** (`wx256-min-btc1-pool`) — Self-hosted Stratum V1 solo & private mining pool that connects to your Bitcoin Purity Node via RPC (no duplicate blockchain download).
 
 ## Community App Store
 Add `https://github.com/Wx256-MIN/BTC1-SOLO` under **App Store → ⋯ → Community App Stores**, then open **Wx256 MIN**.
 
-## What it runs
+## What Bitcoin Purity Node runs
 - Bitcoin Purity upstream v1.2.1.
-- Full, unpruned node with persistent blockchain data.
-- Local dashboard for chain, block height, sync progress and peer count.
-- RPC stays on the internal Docker network; only the dashboard is exposed through Umbrel.
-- AMD64 and ARM64 images.
+- Full or pruned node with persistent blockchain data.
+- Local dashboard for chain, block height, sync progress, peer count and Mining Pool RPC credentials.
+- RPC stays on Umbrel's internal Docker network (`umbrel_main_network`); it is not exposed on the host LAN.
+- AMD64 and ARM64 images (`ghcr.io/wx256-min/btc1-solo`).
 
-Bitcoin Purity is a separate network from Bitcoin Core BTC mainnet. This app does not create a wallet or manage private keys. Confirm the displayed chain before relying on the node.
+## What Bitcoin Purity Mining Pool runs
+- Self-hosted Stratum V1 server on TCP port `3333` with BIP-320 version rolling (`1fffe000`) and VarDiff.
+- Connects to **Bitcoin Purity Node** (`wx256-min-btc1-node:8332`) or any LAN Bitcoin Purity node over JSON-RPC.
+- Supports a default pool payout address (`bc1...`, `1...`, `3...`) as well as optional per-worker addresses (`<address>.worker`).
+- Live dashboard on port `21001` showing pool hashrate, active workers, accepted/rejected shares, best difficulty and found blocks.
+- AMD64 and ARM64 images (`ghcr.io/wx256-min/btc1-pool`).
+
+## Quick setup
+1. Install and sync **Bitcoin Purity Node**.
+2. Open **Bitcoin Purity Node** → **Mining Pool RPC Connection** → **Show RPC credentials**.
+3. Install **Bitcoin Purity Mining Pool**, paste the RPC password and your Bitcoin Purity payout address, click **Test RPC connection**, then **Save settings**.
+4. Point your ASICs (Bitaxe, NerdAxe, Antminer, Whatsminer) to `stratum+tcp://<umbrel-ip>:3333`.
+
+Bitcoin Purity is a separate network from Bitcoin Core BTC mainnet. Confirm the displayed chain and your payout address before mining.
 
 ## Build speed
 GitHub Actions uses BuildKit GitHub Actions cache (`cache-from/cache-to: type=gha`) to reuse compiled layers across builds. The first build for each architecture still has to compile Bitcoin Purity; later builds should be faster when the build inputs remain unchanged.
