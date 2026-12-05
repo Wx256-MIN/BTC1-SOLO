@@ -30,4 +30,4 @@ EOF
 elif ! grep -q '^rpcallowip=10\.21\.0\.0/16$' /config/bitcoin.conf; then
   printf '\nrpcallowip=10.21.0.0/16\n' >> /config/bitcoin.conf
 fi
-exec bitcoind -conf=/config/bitcoin.conf -datadir=/data -printtoconsole
+exec bitcoind -conf=/config/bitcoin.conf -datadir=/data -printtoconsole -service-mode=1

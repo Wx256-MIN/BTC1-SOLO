@@ -10,6 +10,7 @@ services:
     user: "0:0"
     image: ghcr.io/wx256-min/btc1-solo:edge
     restart: unless-stopped
+    stop_grace_period: 3m
     command: ["/usr/local/bin/start-node"]
     volumes:
       - ${APP_DATA_DIR}/data:/data
