@@ -6,6 +6,17 @@ if [ "$(id -u)" = "0" ]; then
   chmod 700 /config
   exec setpriv --reuid=10001 --regid=10001 --clear-groups /usr/local/bin/start-node
 fi
+set_or_replace_default() {
+  key="$1"
+  old_val="$2"
+  new_val="$3"
+  if grep -q "^${key}=${old_val}\$" /config/bitcoin.conf; then
+    sed -i "s/^${key}=${old_val}\$/${key}=${new_val}/" /config/bitcoin.conf
+  elif ! grep -q "^${key}=" /config/bitcoin.conf; then
+    printf '%s=%s\n' "$key" "$new_val" >> /config/bitcoin.conf
+  fi
+}
+
 if [ ! -f /config/bitcoin.conf ]; then
   RPC_PASSWORD="$(cat /proc/sys/kernel/random/uuid)$(cat /proc/sys/kernel/random/uuid)"
   umask 077
@@ -13,7 +24,11 @@ if [ ! -f /config/bitcoin.conf ]; then
 server=1
 daemon=0
 datadir=/data
-listen=1
+listen=0
+listenonion=0
+discover=0
+natpmp=0
+upnp=0
 port=8333
 rpcbind=0.0.0.0
 rpcport=8332
@@ -24,27 +39,26 @@ rpcallowip=10.21.0.0/16
 disablewallet=1
 dbcache=256
 maxmempool=128
-maxconnections=40
+maxconnections=16
+maxuploadtarget=500
 par=2
 prune=0
 EOF
   chmod 600 /config/bitcoin.conf
 else
-  # Keep Umbrel hosts responsive by bounding cache, mempool, P2P peers, and verify threads.
-  if grep -q '^dbcache=512$' /config/bitcoin.conf; then
-    sed -i 's/^dbcache=512$/dbcache=256/' /config/bitcoin.conf
-  fi
-  if grep -q '^maxmempool=300$' /config/bitcoin.conf; then
-    sed -i 's/^maxmempool=300$/maxmempool=128/' /config/bitcoin.conf
-  fi
+  # Keep Umbrel hosts and home routers responsive (avoid NAT/port-map/upload saturation).
   if ! grep -q '^rpcallowip=10\.21\.0\.0/16$' /config/bitcoin.conf; then
     printf '\nrpcallowip=10.21.0.0/16\n' >> /config/bitcoin.conf
   fi
-  if ! grep -q '^maxconnections=' /config/bitcoin.conf; then
-    printf 'maxconnections=40\n' >> /config/bitcoin.conf
-  fi
-  if ! grep -q '^par=' /config/bitcoin.conf; then
-    printf 'par=2\n' >> /config/bitcoin.conf
-  fi
+  set_or_replace_default dbcache 512 256
+  set_or_replace_default maxmempool 300 128
+  set_or_replace_default listen 1 0
+  set_or_replace_default maxconnections 40 16
+  set_or_replace_default listenonion 1 0
+  set_or_replace_default discover 1 0
+  set_or_replace_default natpmp 1 0
+  set_or_replace_default upnp 1 0
+  set_or_replace_default maxuploadtarget 0 500
+  set_or_replace_default par 0 2
 fi
 exec bitcoind -conf=/config/bitcoin.conf -datadir=/data -printtoconsole -service-mode=1
