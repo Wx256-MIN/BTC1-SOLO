@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import socket
 import struct
 import time
 from dataclasses import dataclass, field
@@ -208,6 +209,7 @@ class StratumPoolServer:
         self._last_template_at = 0.0
         self._stop_event = asyncio.Event()
         self._wake_template_event = asyncio.Event()
+        self._consecutive_rpc_errors = 0
         self._node_state: dict[str, Any] = {
             "connected": False,
             "gbt_ready": False,
@@ -243,7 +245,10 @@ class StratumPoolServer:
     def reload_config(self) -> None:
         """Reload configuration after user edits settings in the dashboard."""
         self._cfg = self.store.get_config()
+        old_rpc = self._rpc
         self._rpc = self._make_rpc(self._cfg)
+        old_rpc.close()
+        self._consecutive_rpc_errors = 0
         self._last_template_at = 0.0
         self._wake_template_event.set()
 
@@ -282,6 +287,7 @@ class StratumPoolServer:
             with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(self._server.wait_closed(), timeout=2.0)
             self._server = None
+        self._rpc.close()
 
     def get_live_status(self) -> dict[str, Any]:
         snap = self.store.get_snapshot()
@@ -379,26 +385,31 @@ class StratumPoolServer:
                 if new_tip or refresh_due or self._current_job is None:
                     await self._refresh_template(clean_jobs=new_tip)
                     self._last_best_hash = best_hash
+                self._consecutive_rpc_errors = 0
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                self._node_state.update(
-                    {
-                        "connected": False,
-                        "gbt_ready": False,
-                        "error": str(exc),
-                        "checked_at": int(time.time()),
-                    }
-                )
+                self._consecutive_rpc_errors += 1
+                if not self._node_state.get("connected") or self._consecutive_rpc_errors >= 3:
+                    self._node_state.update(
+                        {
+                            "connected": False,
+                            "gbt_ready": False,
+                            "error": str(exc),
+                            "checked_at": int(time.time()),
+                        }
+                    )
 
             self._wake_template_event.clear()
             with contextlib.suppress(asyncio.TimeoutError):
-                await asyncio.wait_for(self._wake_template_event.wait(), timeout=1.5)
+                await asyncio.wait_for(self._wake_template_event.wait(), timeout=2.5)
 
     async def _refresh_template(self, clean_jobs: bool) -> None:
         try:
             gbt = await self._rpc.get_block_template()
         except RPCError as exc:
+            if exc.code is None:
+                raise
             self._node_state["gbt_ready"] = False
             self._node_state["error"] = str(exc)
             return
@@ -484,9 +495,25 @@ class StratumPoolServer:
         )
         session.last_notify_at = time.monotonic()
 
+    @staticmethod
+    def _configure_socket(writer: asyncio.StreamWriter) -> None:
+        sock = writer.get_extra_info("socket")
+        if sock is None:
+            return
+        with contextlib.suppress(OSError):
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        with contextlib.suppress(OSError):
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        for opt_name, val in (("TCP_KEEPIDLE", 60), ("TCP_KEEPINTVL", 15), ("TCP_KEEPCNT", 4)):
+            opt = getattr(socket, opt_name, None)
+            if opt is not None:
+                with contextlib.suppress(OSError):
+                    sock.setsockopt(socket.IPPROTO_TCP, opt, val)
+
     async def _handle_client(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
+        self._configure_socket(writer)
         sid = self._next_session_id
         self._next_session_id += 1
         extranonce1 = struct.pack(">I", sid)
@@ -512,9 +539,14 @@ class StratumPoolServer:
         try:
             while not self._stop_event.is_set():
                 try:
-                    raw = await asyncio.wait_for(reader.readline(), timeout=300.0)
+                    raw = await asyncio.wait_for(reader.readline(), timeout=180.0)
                 except asyncio.TimeoutError:
-                    break
+                    if not session.authorized:
+                        break
+                    if self._current_job is not None:
+                        self._send_job_to_session(session, self._current_job, clean_jobs=False)
+                        await writer.drain()
+                    continue
                 if not raw:
                     break
                 if len(raw) > 16384:

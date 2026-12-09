@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import struct
@@ -23,6 +24,7 @@ from app.bitcoin_addr import (  # noqa: E402
     double_sha256,
     encode_bip34_height,
 )
+from app.rpc import BitcoinRPC, RPCError  # noqa: E402
 from app.storage import PoolStore  # noqa: E402
 from app.stratum import StratumPoolServer  # noqa: E402
 from app.web import PoolWebServer  # noqa: E402
@@ -355,6 +357,83 @@ class TestEndToEndStratum(unittest.IsolatedAsyncioTestCase):
                 await pool.stop()
                 store.close()
                 mock_rpc.stop()
+
+
+class TestConnectionResilience(unittest.IsolatedAsyncioTestCase):
+    def test_rpc_reconnects_when_connection_closes(self) -> None:
+        mock_rpc = MockBitcoindRPC()
+        mock_rpc.start()
+        rpc = BitcoinRPC("127.0.0.1", mock_rpc.port, "u", "p", timeout=3.0)
+        try:
+            res1 = rpc.call_sync("getbestblockhash")
+            self.assertEqual(res1, "0f" * 32)
+            # Simulate a stale/broken cached socket before the next request
+            rpc._conn = rpc._open_conn()
+            rpc._conn.connect()
+            assert rpc._conn.sock is not None
+            rpc._conn.sock.close()
+            res2 = rpc.call_sync("getbestblockhash")
+            self.assertEqual(res2, "0f" * 32)
+        finally:
+            rpc.close()
+            mock_rpc.stop()
+
+    async def test_transient_rpc_errors_require_three_failures(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = PoolStore(data_dir=tmpdir)
+            pool = StratumPoolServer(store)
+            pool._node_state["connected"] = True
+            pool._node_state["gbt_ready"] = True
+
+            class FlakyRPC:
+                def __init__(self) -> None:
+                    self.calls = 0
+
+                def close(self) -> None:
+                    return
+
+                async def get_blockchain_info(self) -> dict[str, object]:
+                    self.calls += 1
+                    raise RPCError("temporary timeout")
+
+                async def get_network_info(self) -> dict[str, object]:
+                    return {}
+
+                async def get_best_block_hash(self) -> str:
+                    raise RPCError("temporary timeout")
+
+            pool._rpc = FlakyRPC()  # type: ignore[assignment]
+            task = asyncio.create_task(pool._node_poll_loop())
+            try:
+                for _ in range(30):
+                    if pool._consecutive_rpc_errors >= 1:
+                        break
+                    await asyncio.sleep(0.02)
+                self.assertEqual(pool._consecutive_rpc_errors, 1)
+                self.assertTrue(pool._node_state["connected"])
+
+                # Wake the loop twice more; only on the 3rd failure should connected drop
+                pool._wake_template_event.set()
+                for _ in range(30):
+                    if pool._consecutive_rpc_errors >= 2:
+                        break
+                    await asyncio.sleep(0.02)
+                self.assertTrue(pool._node_state["connected"])
+
+                pool._wake_template_event.set()
+                for _ in range(30):
+                    if pool._consecutive_rpc_errors >= 3:
+                        break
+                    await asyncio.sleep(0.02)
+                self.assertGreaterEqual(pool._consecutive_rpc_errors, 3)
+                self.assertFalse(pool._node_state["connected"])
+            finally:
+                pool._stop_event.set()
+                pool._wake_template_event.set()
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+                store.close()
 
 
 if __name__ == "__main__":

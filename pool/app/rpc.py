@@ -6,6 +6,7 @@ import asyncio
 import base64
 import http.client
 import json
+import threading
 from typing import Any
 
 
@@ -18,7 +19,7 @@ class RPCError(RuntimeError):
 
 
 class BitcoinRPC:
-    """Lightweight HTTP/HTTPS JSON-RPC client for bitcoind."""
+    """Lightweight persistent HTTP/HTTPS JSON-RPC client for bitcoind."""
 
     def __init__(
         self,
@@ -35,13 +36,32 @@ class BitcoinRPC:
         self.password = password
         self.timeout = timeout
         self.use_tls = use_tls
+        self._lock = threading.Lock()
+        self._conn: http.client.HTTPConnection | None = None
 
     def _auth_header(self) -> str:
         raw = f"{self.user}:{self.password}".encode("utf-8")
         return "Basic " + base64.b64encode(raw).decode("ascii")
 
+    def _open_conn(self) -> http.client.HTTPConnection:
+        conn_cls = http.client.HTTPSConnection if self.use_tls else http.client.HTTPConnection
+        return conn_cls(self.host, self.port, timeout=self.timeout)
+
+    def _close_conn_locked(self) -> None:
+        if self._conn is not None:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+            self._conn = None
+
+    def close(self) -> None:
+        """Close any cached RPC HTTP connection."""
+        with self._lock:
+            self._close_conn_locked()
+
     def call_sync(self, method: str, params: list[Any] | None = None) -> Any:
-        """Execute a synchronous JSON-RPC call."""
+        """Execute a synchronous JSON-RPC call reusing the TCP connection when possible."""
         if not self.host:
             raise RPCError("RPC host is not configured")
         payload = json.dumps(
@@ -55,17 +75,36 @@ class BitcoinRPC:
         headers = {
             "Authorization": self._auth_header(),
             "Content-Type": "application/json",
+            "Connection": "keep-alive",
         }
-        conn_cls = http.client.HTTPSConnection if self.use_tls else http.client.HTTPConnection
-        conn = conn_cls(self.host, self.port, timeout=self.timeout)
-        try:
-            conn.request("POST", "/", body=payload, headers=headers)
-            resp = conn.getresponse()
-            raw = resp.read()
-        except Exception as exc:
-            raise RPCError(f"RPC connection failed ({self.host}:{self.port}): {exc}") from exc
-        finally:
-            conn.close()
+        with self._lock:
+            last_exc: Exception | None = None
+            resp: http.client.HTTPResponse | None = None
+            raw = b""
+            for attempt in range(2):
+                if self._conn is None:
+                    self._conn = self._open_conn()
+                try:
+                    self._conn.request("POST", "/", body=payload, headers=headers)
+                    resp = self._conn.getresponse()
+                    raw = resp.read()
+                    if resp.will_close:
+                        self._close_conn_locked()
+                    last_exc = None
+                    break
+                except (http.client.HTTPException, OSError) as exc:
+                    last_exc = exc
+                    self._close_conn_locked()
+                    if attempt == 0:
+                        continue
+                except Exception as exc:
+                    self._close_conn_locked()
+                    raise RPCError(f"RPC connection failed ({self.host}:{self.port}): {exc}") from exc
+
+            if last_exc is not None or resp is None:
+                raise RPCError(
+                    f"RPC connection failed ({self.host}:{self.port}): {last_exc}"
+                ) from last_exc
 
         if resp.status == 401:
             raise RPCError("RPC authentication failed (check username/password)", code=401)

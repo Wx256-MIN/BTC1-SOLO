@@ -21,7 +21,11 @@ services:
       interval: 60s
       timeout: 10s
       retries: 5
-      start_period: 120s
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
   wx256-min-btc1-dashboard:
     user: "0:0"
     image: ghcr.io/wx256-min/btc1-solo:edge
@@ -31,6 +35,10 @@ services:
       - ${APP_DATA_DIR}/config:/config
     networks: [btc1-internal]
     depends_on: [wx256-min-btc1-node]
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 networks:
   btc1-internal:
     driver: bridge
