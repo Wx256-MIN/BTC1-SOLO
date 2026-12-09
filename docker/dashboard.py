@@ -16,7 +16,7 @@ def rpc(method):
     token=base64.b64encode((c["rpcuser"]+":"+c["rpcpassword"]).encode()).decode()
     body=json.dumps({"jsonrpc":"1.0","id":"btc1","method":method,"params":[]}).encode()
     req=Request("http://wx256-min-btc1-node:8332/",data=body,headers={"Authorization":"Basic "+token,"Content-Type":"application/json"})
-    with urlopen(req,timeout=8) as res: out=json.loads(res.read())
+    with urlopen(req,timeout=25) as res: out=json.loads(res.read())
     if out.get("error"): raise RuntimeError(out["error"].get("message","RPC error"))
     return out["result"]
 def save_prune(target):
