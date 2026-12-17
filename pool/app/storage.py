@@ -292,6 +292,10 @@ class PoolStore:
                 "SELECT SUM(difficulty) AS diff_sum FROM share_events WHERE ts >= ?",
                 (now - 900.0,),
             ).fetchone()
+            rows_60m = self._conn.execute(
+                "SELECT difficulty, ts FROM share_events WHERE ts >= ?",
+                (now - 3600.0,),
+            ).fetchall()
             worker_rows = self._conn.execute(
                 "SELECT * FROM workers ORDER BY last_seen_at DESC LIMIT 100"
             ).fetchall()
@@ -313,6 +317,17 @@ class PoolStore:
             w["hashrate_5m"] = (diff_by_worker_5m.get(w["name"], 0.0) * two32) / 300.0
             workers.append(w)
 
+        # Build 20 x 3-minute buckets over the last hour for the dashboard chart.
+        bucket_secs = 180.0
+        bucket_count = 20
+        window_start = now - (bucket_secs * bucket_count)
+        buckets = [0.0] * bucket_count
+        for ev in rows_60m:
+            idx = int((float(ev["ts"]) - window_start) // bucket_secs)
+            if 0 <= idx < bucket_count:
+                buckets[idx] += float(ev["difficulty"] or 0.0)
+        hashrate_series = [(b * two32) / bucket_secs for b in buckets]
+
         return {
             "stats": {
                 **stats,
@@ -320,6 +335,7 @@ class PoolStore:
                 "hashrate_15m": pool_hashrate_15m,
                 "blocks_found": len(block_rows),
             },
+            "hashrate_series": hashrate_series,
             "workers": workers,
             "blocks": [dict(b) for b in block_rows],
         }

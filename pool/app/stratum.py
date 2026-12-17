@@ -326,6 +326,7 @@ class StratumPoolServer:
                 "tx_count": len(job.tx_raw_list) if job else 0,
             },
             "stats": snap["stats"],
+            "hashrate_series": snap["hashrate_series"],
             "active_sessions": active_sessions,
             "workers": snap["workers"],
             "blocks": snap["blocks"],
