@@ -1066,6 +1066,18 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
+    function fmtWorkerName(raw) {
+      const s = String(raw ?? '').trim();
+      const dot = s.indexOf('.');
+      if (dot !== -1 && s.slice(dot + 1).trim()) {
+        return s.slice(dot + 1).trim();
+      }
+      if (/^(bc1|tb1|bcrt1|[13mn2])[a-zA-HJ-NP-Z0-9]{20,}$/i.test(s)) {
+        return 'worker';
+      }
+      return s || 'worker';
+    }
+
     function setAnimatedText(id, nextText) {
       const el = $(id);
       if (!el) return;
@@ -1249,7 +1261,7 @@
             const status = live ? `<span class="pill good">Online (${live.count})</span>` : '<span class="pill">Offline</span>';
             const diff = live ? live.diff : w.last_difficulty;
             rows.push(`<tr>
-              <td data-label="Worker"><div class="mono">${esc(w.name)}</div><div style="font-size:11.5px;color:var(--text-3)">${esc(live?.ua || w.user_agent || '')}</div></td>
+              <td data-label="Worker"><div class="mono">${esc(fmtWorkerName(w.name))}</div><div style="font-size:11.5px;color:var(--text-3)">${esc(live?.ua || w.user_agent || '')}</div></td>
               <td data-label="Status">${status}</td>
               <td data-label="Hashrate">${fmtHashrate(w.hashrate_5m)}</td>
               <td data-label="Difficulty">${fmtDiff(diff)}</td>
@@ -1261,7 +1273,7 @@
           for (const [name, live] of activeMap.entries()) {
             if (seenNames.has(name)) continue;
             rows.push(`<tr>
-              <td data-label="Worker"><div class="mono">${esc(name)}</div><div style="font-size:11.5px;color:var(--text-3)">${esc(live.ua || '')}</div></td>
+              <td data-label="Worker"><div class="mono">${esc(fmtWorkerName(name))}</div><div style="font-size:11.5px;color:var(--text-3)">${esc(live.ua || '')}</div></td>
               <td data-label="Status"><span class="pill good">Online (${live.count})</span></td>
               <td data-label="Hashrate">0 H/s</td>
               <td data-label="Difficulty">${fmtDiff(live.diff)}</td>
@@ -1281,7 +1293,7 @@
           bbody.innerHTML = blocks.map(b => `<tr>
             <td data-label="Height">${fmtNum(b.height)}</td>
             <td data-label="Block Hash" class="mono">${esc(b.block_hash.slice(0, 18))}…</td>
-            <td data-label="Worker" class="mono">${esc(b.worker)}</td>
+            <td data-label="Worker" class="mono">${esc(fmtWorkerName(b.worker))}</td>
             <td data-label="Reward">${(Number(b.reward_sats || 0) / 1e8).toFixed(8)}</td>
             <td data-label="Status"><span class="pill ${b.status === 'accepted' ? 'good' : 'bad'}">${esc(b.status)}</span></td>
             <td data-label="Found" class="right">${fmtAgo(b.found_at)}</td>

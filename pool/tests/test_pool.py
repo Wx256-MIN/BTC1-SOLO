@@ -342,6 +342,7 @@ class TestEndToEndStratum(unittest.IsolatedAsyncioTestCase):
                     lambda: urlopen(f"http://127.0.0.1:{web_port}/", timeout=5).read().decode("utf-8")
                 )
                 self.assertIn("Bitcoin Purity Mining Pool", html_resp)
+                self.assertIn("fmtWorkerName", html_resp)
 
                 # Verify invalid payout address rejected by /api/settings
                 req = Request(
