@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b0f">
+  <title>Bitcoin Core Lite</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='48' fill='%230f172a'/%3E%3Ccircle cx='128' cy='128' r='82' fill='none' stroke='%2338bdf8' stroke-width='14' stroke-dasharray='140 28 36 28'/%3E%3Cpath d='M114 70v116m28-116v116M88 100h68c26 0 26 28 0 28H88m0 0h72c28 0 28 28 0 28H88' fill='none' stroke='%23f7931a' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b0f;
+      --surface: #11151c;
+      --surface-2: #161b25;
+      --inset: #0b0e14;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5f8;
+      --text-2: #9ba5b4;
+      --text-3: #6c7687;
+      --amber: #f7931a;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #22c55e;
+      --crimson: #ef4444;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(920px 380px at 14% -8%, rgba(56, 189, 248, 0.09), transparent 65%),
+        radial-gradient(700px 320px at 88% -4%, rgba(247, 147, 26, 0.06), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font: 14px/1.55 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35);
+      flex: 0 0 auto;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    h1 {
+      margin: 1px 0 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .lite-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .beacon { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: 0 0 auto; }
+    .beacon.good { background: var(--emerald); color: var(--emerald); }
+    .beacon.sync { background: var(--sky); color: var(--sky); }
+    .beacon.bad { background: var(--crimson); color: var(--crimson); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .beacon.good::after,
+      .beacon.sync::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1.5px solid currentColor;
+        opacity: 0;
+        animation: pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.7); opacity: 0.7; }
+      75%, 100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 9px;
+      padding: 8px 13px;
+      min-height: 36px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    button:hover:not(:disabled) { background: #1c2330; border-color: rgba(255, 255, 255, 0.24); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button.primary { background: var(--amber); border-color: transparent; color: #14110c; font-weight: 700; }
+    button.primary:hover:not(:disabled) { background: #ff9f2e; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.mini { padding: 4px 9px; min-height: 28px; font-size: 12px; border-radius: 7px; }
+
+    :is(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal { animation: panel-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+      .reveal-d1 { animation-delay: 40ms; }
+      .reveal-d2 { animation-delay: 80ms; }
+      .reveal-d3 { animation-delay: 120ms; }
+      .reveal-d4 { animation-delay: 160ms; }
+    }
+
+    @keyframes panel-in {
+      from { opacity: 0; translate: 0 8px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    .sync-card { margin-bottom: 16px; padding: 16px 20px; }
+    .sync-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .sync-title { font-size: 13px; font-weight: 600; color: var(--text-2); }
+    .sync-title strong { color: var(--text); font-weight: 650; }
+    .sync-pct { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 700; }
+
+    .progress-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, #0284c7, var(--sky));
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    .progress-fill.synced { background: linear-gradient(90deg, #16a34a, var(--emerald)); }
+
+    .sync-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stack { display: grid; gap: 16px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px 17px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: border-color 0.2s ease;
+    }
+
+    .kpi:hover { border-color: var(--border-strong); }
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--text-2); }
+    .kpi-val {
+      margin-top: 6px;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .kpi-sub { margin-top: 4px; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .tick-flash { animation: tick-glow 0.7s ease-out; }
+    }
+    @keyframes tick-glow {
+      0% { color: #7dd3fc; }
+      100% { color: var(--text); }
+    }
+
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+    .card-desc { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+
+    .kv-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .kv-table th, .kv-table td { padding: 10px 0; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+    .kv-table tr:last-child th, .kv-table tr:last-child td { border-bottom: 0; }
+    .kv-table th { text-align: left; font-weight: 500; color: var(--text-2); padding-right: 12px; white-space: nowrap; }
+    .kv-table td { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+    .mono { font-family: var(--mono); font-size: 12.5px; }
+    .hash-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; max-width: 100%; }
+    .hash-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; display: inline-block; vertical-align: bottom; }
+
+    .shield-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+
+    .badge.ok { border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+
+    fieldset { border: 0; margin: 12px 0 0; padding: 0; }
+    legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .prune-list { display: grid; gap: 7px; }
+
+    .prune-opt {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .prune-opt:hover { border-color: var(--border-strong); background: #10151e; }
+    .prune-opt:has(input:checked) { border-color: rgba(56, 189, 248, 0.65); background: rgba(56, 189, 248, 0.08); }
+    .prune-opt input[type="radio"] { accent-color: var(--sky); width: 16px; height: 16px; margin: 0; flex: 0 0 auto; }
+    .prune-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .prune-sub { font-size: 12px; color: var(--text-3); margin-left: auto; }
+
+    .tune-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    label.flabel { font-size: 12px; font-weight: 600; color: var(--text-2); }
+
+    select, input[type="number"] {
+      width: 100%;
+      font: inherit;
+      font-size: max(1rem, 13px);
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--inset);
+      color: var(--text);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 36px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .check-row input[type="checkbox"] { accent-color: var(--sky); width: 16px; height: 16px; margin: 0; flex: 0 0 auto; }
+
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .note { margin: 10px 0 0; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+    .toast { margin-top: 10px; font-size: 12.5px; min-height: 18px; }
+    .toast.good { color: var(--emerald); }
+    .toast.bad { color: var(--crimson); }
+
+    .disclosure-panel {
+      display: block;
+      opacity: 1;
+      translate: 0 0;
+      margin-top: 12px;
+      transition: display, opacity ease-out, translate ease-out;
+      transition-duration: 0.24s;
+      transition-behavior: allow-discrete;
+    }
+
+    @starting-style { .disclosure-panel { opacity: 0; translate: 0 -6px; } }
+    .disclosure-panel:where([hidden], [data-closing]) { opacity: 0; translate: 0 -6px; }
+    .disclosure-panel[hidden] { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .disclosure-panel { translate: none; transition-duration: 0.1s; }
+      @starting-style { .disclosure-panel { translate: none; } }
+      .disclosure-panel:where([hidden], [data-closing]) { translate: none; }
+    }
+
+    .spinning svg { animation: spin-icon 0.7s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .spinning svg { animation: none; } }
+    @keyframes spin-icon { to { transform: rotate(360deg); } }
+
+    footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) {
+      .shell { padding: 18px 14px 42px; }
+      .kpis, .tune-grid { grid-template-columns: 1fr; }
+      .hash-text { max-width: 145px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar reveal">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 256 256">
+            <circle cx="128" cy="128" r="88" fill="none" stroke="#38bdf8" stroke-width="16" stroke-dasharray="140 28 36 28"/>
+            <path d="M114 70v116m28-116v116M88 100h68c26 0 26 28 0 28H88m0 0h72c28 0 28 28 0 28H88" fill="none" stroke="#f7931a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="eyebrow">Wx256 MIN · Low-Resource Pruned Node</div>
+          <div class="title-row">
+            <h1>Bitcoin Core Lite</h1>
+            <span id="chainBadge" class="lite-pill">Connecting</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="status-chip" role="status" aria-live="polite">
+          <span id="dot" class="beacon"></span>
+          <span id="state">Connecting to RPC</span>
+        </div>
+        <button id="pauseBtn" type="button">Pause live</button>
+        <button id="refreshBtn" type="button" aria-label="Refresh telemetry now">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <section class="card sync-card reveal reveal-d1" aria-label="Synchronization progress">
+      <div class="sync-head">
+        <div class="sync-title"><strong id="syncLabel">Checking chain state…</strong> · <span id="updated">Waiting for RPC</span></div>
+        <div id="syncPct" class="sync-pct">0.00%</div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="syncBarWrap">
+        <div id="syncFill" class="progress-fill"></div>
+      </div>
+      <div class="sync-meta">
+        <span id="syncBlocksMeta">Blocks: — / —</span>
+        <span id="syncRemMeta">Remaining: —</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="kpis reveal reveal-d2" aria-label="Key node metrics">
+          <div class="kpi">
+            <div class="kpi-label">Daemon Health</div>
+            <div id="status" class="kpi-val">—</div>
+            <div id="ibdHint" class="kpi-sub">Checking RPC</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Validated Height</div>
+            <div id="height" class="kpi-val">—</div>
+            <div id="headersHint" class="kpi-sub">Headers: —</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Outbound Peers</div>
+            <div id="peers" class="kpi-val">—</div>
+            <div id="netTraffic" class="kpi-sub">RX — · TX —</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Chain Footprint</div>
+            <div id="size" class="kpi-val">—</div>
+            <div id="pruneHint" class="kpi-sub">Target: —</div>
+          </div>
+        </section>
+
+        <section class="card reveal reveal-d3">
+          <div class="card-head">
+            <h2>Network Shield &amp; Telemetry</h2>
+            <span id="versionPill" class="mono" style="color:var(--text-3)">—</span>
+          </div>
+          <p class="card-desc">Strict outbound-only P2P profile so peers never saturate your router or bandwidth.</p>
+          <div class="shield-badges">
+            <span class="badge ok">Inbound P2P Off (listen=0)</span>
+            <span class="badge ok">NAT-PMP / UPnP Off</span>
+            <span class="badge ok">IPv4 Only</span>
+            <span id="blocksOnlyBadge" class="badge">Tx Relay On</span>
+          </div>
+          <table class="kv-table" aria-label="Blockchain and network overview">
+            <tbody>
+              <tr><th scope="row">Network chain</th><td id="chain">—</td></tr>
+              <tr><th scope="row">Header height</th><td id="headers">—</td></tr>
+              <tr>
+                <th scope="row">Best block hash</th>
+                <td>
+                  <span class="hash-cell">
+                    <span id="hash" class="mono hash-text">—</span>
+                    <button id="copyHashBtn" class="mini" type="button" hidden>Copy</button>
+                  </span>
+                </td>
+              </tr>
+              <tr><th scope="row">Mempool usage</th><td id="mempoolCell">—</td></tr>
+              <tr><th scope="row">Session RX / TX</th><td id="trafficCell">—</td></tr>
+              <tr><th scope="row">Daily upload cap</th><td id="uploadCapCell">—</td></tr>
+              <tr><th scope="row">Client subversion</th><td id="version" class="mono">—</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card reveal reveal-d3">
+          <h2>Pruning &amp; Low-End Tuning</h2>
+          <p class="card-desc">Balance disk retention, RAM budget, and daily P2P upload limits.</p>
+          <form id="settingsForm">
+            <fieldset>
+              <legend>Blockchain pruning mode</legend>
+              <div class="prune-list">
+                <label class="prune-opt">
+                  <input type="radio" name="prune" value="550">
+                  <span class="prune-name">Pruned · Minimum (550 MiB)</span>
+                  <span class="prune-sub">Smallest disk</span>
+                </label>
+                <label class="prune-opt">
+                  <input type="radio" name="prune" value="1024">
+                  <span class="prune-name">Pruned · 1 GB</span>
+                  <span class="prune-sub">1,024 MiB</span>
+                </label>
+                <label class="prune-opt">
+                  <input type="radio" name="prune" value="2048">
+                  <span class="prune-name">Pruned · 2 GB (Default)</span>
+                  <span class="prune-sub">2,048 MiB</span>
+                </label>
+                <label class="prune-opt">
+                  <input type="radio" name="prune" value="5120">
+                  <span class="prune-name">Pruned · 5 GB</span>
+                  <span class="prune-sub">5,120 MiB</span>
+                </label>
+                <label class="prune-opt">
+                  <input type="radio" name="prune" value="10240">
+                  <span class="prune-name">Pruned · 10 GB</span>
+                  <span class="prune-sub">10,240 MiB</span>
+                </label>
+                <label class="prune-opt">
+                  <input type="radio" name="prune" value="0">
+                  <span class="prune-name">Full archival node</span>
+                  <span class="prune-sub">~700+ GB</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="tune-grid">
+              <div class="field">
+                <label class="flabel" for="dbcache">UTXO cache (dbcache)</label>
+                <select id="dbcache">
+                  <option value="48">48 MiB (Ultra low RAM)</option>
+                  <option value="64">64 MiB (Low RAM)</option>
+                  <option value="96">96 MiB (Balanced)</option>
+                  <option value="128">128 MiB</option>
+                  <option value="256">256 MiB (Faster IBD)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="flabel" for="maxmempool">Mempool cap (RAM)</label>
+                <select id="maxmempool">
+                  <option value="16">16 MiB</option>
+                  <option value="32">32 MiB (Default)</option>
+                  <option value="64">64 MiB</option>
+                  <option value="128">128 MiB</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="flabel" for="maxconnections">Max outbound peers (2–12)</label>
+                <input id="maxconnections" type="number" min="2" max="12" value="5" required>
+              </div>
+              <div class="field">
+                <label class="flabel" for="maxuploadtarget">Daily upload cap (MiB/day)</label>
+                <input id="maxuploadtarget" type="number" min="0" max="500" value="50" required>
+              </div>
+              <div class="field full">
+                <label class="flabel" for="par">Script verification CPU threads</label>
+                <select id="par">
+                  <option value="1">1 thread (Lowest CPU / heat)</option>
+                  <option value="2">2 threads</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label class="check-row">
+                  <input id="blocksonly" type="checkbox">
+                  <span>Enable <strong>blocksonly=1</strong> (cuts P2P traffic ~90%; keep off for mempool fee templates)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="saveBtn" class="primary" type="submit">Save tuning &amp; pruning</button>
+            </div>
+            <p class="note">Restart <strong>Bitcoin Core Lite</strong> in Umbrel after saving to apply configuration changes.</p>
+            <div id="message" class="toast" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <section class="card reveal reveal-d4">
+          <h2>Internal RPC Connection</h2>
+          <p class="card-desc">Private BTC mainnet JSON-RPC on Umbrel's internal app network (<span class="mono">wx256-min-btc-lite-node:8332</span>).</p>
+          <div class="actions">
+            <button id="revealRpc" type="button" aria-expanded="false" aria-controls="rpcPanel">Show RPC credentials</button>
+            <button id="copyRpcPass" type="button" hidden>Copy password</button>
+          </div>
+          <div id="rpcPanel" class="disclosure-panel" hidden>
+            <table class="kv-table" aria-label="Bitcoin Core Lite RPC credentials">
+              <tbody>
+                <tr><th scope="row">RPC host</th><td id="rpcHost" class="mono">—</td></tr>
+                <tr><th scope="row">RPC port</th><td id="rpcPort" class="mono">—</td></tr>
+                <tr><th scope="row">RPC username</th><td id="rpcUser" class="mono">—</td></tr>
+                <tr><th scope="row">RPC password</th><td id="rpcPass" class="mono">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="rpcMsg" class="toast" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      <span>Outbound-only P2P with strict bandwidth and memory limits.</span>
+      <span>Bitcoin Core Lite · BTC Mainnet</span>
+    </footer>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const fmt = n => Number(n || 0).toLocaleString();
+    const gb = n => (Number(n || 0) / 1e9).toFixed(2) + ' GB';
+    const mb = n => {
+      const v = Number(n || 0);
+      if (v >= 1e9) return (v / 1e9).toFixed(2) + ' GB';
+      return (v / 1e6).toFixed(1) + ' MB';
+    };
+
+    let paused = false;
+    let timerId = null;
+    let fullBestHash = '';
+    let rpcLoadedPass = '';
+    let formInitialized = false;
+    const prevValues = {};
+
+    function setAnimatedText(id, nextText) {
+      const el = $(id);
+      if (!el) return;
+      if (prevValues[id] !== undefined && prevValues[id] !== nextText) {
+        el.classList.remove('tick-flash');
+        void el.offsetWidth;
+        el.classList.add('tick-flash');
+      }
+      prevValues[id] = nextText;
+      el.textContent = nextText;
+    }
+
+    let supportsDisplayTransition;
+    function canTransitionDisplay() {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) return false;
+      const probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = 'none';
+      supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+      probe.remove();
+      return supportsDisplayTransition;
+    }
+
+    async function hidePanel(el) {
+      if (canTransitionDisplay()) el.hidden = true;
+      else el.setAttribute('data-closing', '');
+      const anims = el.getAnimations ? el.getAnimations() : [];
+      if (anims.length > 0) {
+        await Promise.race([Promise.allSettled(anims.map(a => a.finished)), new Promise(r => setTimeout(r, 400))]);
+      }
+      if (el.hasAttribute('data-closing')) {
+        el.removeAttribute('data-closing');
+        el.hidden = true;
+      }
+    }
+
+    function showPanel(el) {
+      el.removeAttribute('data-closing');
+      el.hidden = false;
+    }
+
+    function populateForm(s) {
+      if (!s) return;
+      const radio = document.querySelector(`input[name="prune"][value="${String(s.prune)}"]`);
+      if (radio) radio.checked = true;
+      $('dbcache').value = String(s.dbcache ?? 96);
+      $('maxmempool').value = String(s.maxmempool ?? 32);
+      $('maxconnections').value = String(s.maxconnections ?? 5);
+      $('maxuploadtarget').value = String(s.maxuploadtarget ?? 50);
+      $('par').value = String(s.par ?? 1);
+      $('blocksonly').checked = Boolean(s.blocksonly);
+    }
+
+    async function refresh(manual = false) {
+      const refBtn = $('refreshBtn');
+      if (manual) refBtn.classList.add('spinning');
+      try {
+        const r = await fetch('/api/status', { cache: 'no-store' });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw Error(d.error || 'Node unavailable');
+
+        const n = d.node || {};
+        const v = d.network || {};
+        const t = d.nettotals || {};
+        const m = d.mempool || {};
+        const s = d.settings || {};
+        const syncing = Boolean(n.initialblockdownload);
+        const pct = Math.max(0, Math.min(100, 100 * (n.verificationprogress || 0)));
+
+        $('dot').className = 'beacon ' + (syncing ? 'sync' : 'good');
+        $('state').textContent = syncing ? 'Syncing blockchain' : 'Synced & healthy';
+        $('chainBadge').textContent = `${(n.chain || 'btc').toUpperCase()} · LITE`;
+
+        setAnimatedText('status', syncing ? 'Syncing' : 'Running');
+        $('ibdHint').textContent = syncing ? 'Low-I/O sync active' : 'Tip validated';
+        setAnimatedText('height', fmt(n.blocks));
+        $('headersHint').textContent = `Headers: ${fmt(n.headers)}`;
+        setAnimatedText('peers', `${fmt(v.connections)} / ${fmt(s.maxconnections || 5)}`);
+        $('netTraffic').textContent = `RX ${mb(t.totalbytesrecv)} · TX ${mb(t.totalbytessent)}`;
+        setAnimatedText('size', gb(n.size_on_disk));
+        $('pruneHint').textContent = s.prune ? `Prune target: ${fmt(s.prune)} MiB` : 'Full node (unpruned)';
+
+        $('syncLabel').textContent = syncing ? 'Initial Block Download in progress' : 'Blockchain synchronized';
+        $('syncPct').textContent = pct.toFixed(2) + '%';
+        $('syncFill').style.transform = `scaleX(${(pct / 100).toFixed(5)})`;
+        $('syncFill').classList.toggle('synced', !syncing && pct >= 99.9);
+        $('syncBarWrap').setAttribute('aria-valuenow', pct.toFixed(1));
+        $('syncBlocksMeta').textContent = `Blocks: ${fmt(n.blocks)} / ${fmt(n.headers)}`;
+        const rem = Math.max(0, Number(n.headers || 0) - Number(n.blocks || 0));
+        $('syncRemMeta').textContent = rem === 0 ? 'Fully caught up' : `${fmt(rem)} blocks remaining`;
+
+        const bo = Boolean(s.blocksonly);
+        $('blocksOnlyBadge').textContent = bo ? 'Blocks-Only P2P On' : 'Tx Relay On (Pool Ready)';
+        $('blocksOnlyBadge').className = 'badge' + (bo ? ' ok' : '');
+
+        $('chain').textContent = n.chain || '—';
+        $('headers').textContent = fmt(n.headers);
+        fullBestHash = n.bestblockhash || '';
+        $('hash').textContent = fullBestHash || '—';
+        $('copyHashBtn').hidden = !fullBestHash;
+        $('mempoolCell').textContent = `${fmt(m.size || 0)} tx · ${(Number(m.bytes || 0) / 1e6).toFixed(1)} / ${s.maxmempool || 32} MB`;
+        $('trafficCell').textContent = `${mb(t.totalbytesrecv)} / ${mb(t.totalbytessent)}`;
+        $('uploadCapCell').textContent = s.maxuploadtarget ? `${fmt(s.maxuploadtarget)} MiB / day` : 'Unlimited';
+        $('version').textContent = v.subversion || '—';
+        $('versionPill').textContent = v.subversion || 'bitcoind';
+        $('updated').textContent = 'Updated ' + new Date(d.checked_at * 1000).toLocaleTimeString();
+
+        if (!formInitialized) {
+          populateForm(s);
+          formInitialized = true;
+        }
+      } catch (e) {
+        $('dot').className = 'beacon bad';
+        $('state').textContent = 'Node unavailable';
+        $('status').textContent = 'Offline';
+        $('updated').textContent = e.message;
+      } finally {
+        refBtn.classList.remove('spinning');
+      }
+    }
+
+    function schedulePolling() {
+      if (timerId) clearInterval(timerId);
+      if (!paused) timerId = setInterval(() => refresh(false), 12000);
+    }
+
+    $('pauseBtn').addEventListener('click', () => {
+      paused = !paused;
+      $('pauseBtn').textContent = paused ? 'Resume live' : 'Pause live';
+      if (paused) { clearInterval(timerId); timerId = null; }
+      else { refresh(true); schedulePolling(); }
+    });
+
+    $('refreshBtn').addEventListener('click', () => refresh(true));
+
+    $('copyHashBtn').addEventListener('click', async () => {
+      if (!fullBestHash) return;
+      try {
+        await navigator.clipboard.writeText(fullBestHash);
+        $('copyHashBtn').textContent = 'Copied';
+        setTimeout(() => { $('copyHashBtn').textContent = 'Copy'; }, 1500);
+      } catch (_) {}
+    });
+
+    $('settingsForm').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const checked = document.querySelector('input[name="prune"]:checked');
+      const b = $('saveBtn'), m = $('message');
+      if (!checked) {
+        m.textContent = 'Select a pruning option first.';
+        m.className = 'toast bad';
+        return;
+      }
+      b.disabled = true;
+      m.textContent = 'Saving configuration…';
+      m.className = 'toast';
+      try {
+        const payload = {
+          prune: Number(checked.value),
+          dbcache: Number($('dbcache').value),
+          maxmempool: Number($('maxmempool').value),
+          maxconnections: Number($('maxconnections').value),
+          maxuploadtarget: Number($('maxuploadtarget').value),
+          par: Number($('par').value),
+          blocksonly: $('blocksonly').checked ? 1 : 0,
+        };
+        const r = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const d = await r.json();
+        if (!r.ok) throw Error(d.error || 'Could not save');
+        m.textContent = d.message;
+        m.className = 'toast good';
+        refresh(false);
+      } catch (e) {
+        m.textContent = e.message;
+        m.className = 'toast bad';
+      } finally {
+        b.disabled = false;
+      }
+    });
+
+    $('revealRpc').addEventListener('click', async () => {
+      const panel = $('rpcPanel'), m = $('rpcMsg'), c = $('copyRpcPass'), btn = $('revealRpc');
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+      if (isOpen) {
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = 'Show RPC credentials';
+        c.hidden = true;
+        await hidePanel(panel);
+        return;
+      }
+      m.textContent = 'Loading…';
+      m.className = 'toast';
+      try {
+        const r = await fetch('/api/rpc', { cache: 'no-store' });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw Error(d.error || 'Unavailable');
+        $('rpcHost').textContent = d.host;
+        $('rpcPort').textContent = d.port;
+        $('rpcUser').textContent = d.user;
+        $('rpcPass').textContent = d.password;
+        rpcLoadedPass = d.password;
+        showPanel(panel);
+        c.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        btn.textContent = 'Hide RPC credentials';
+        m.textContent = '';
+      } catch (e) {
+        m.textContent = e.message;
+        m.className = 'toast bad';
+      }
+    });
+
+    $('copyRpcPass').addEventListener('click', async () => {
+      const m = $('rpcMsg');
+      try {
+        await navigator.clipboard.writeText(rpcLoadedPass);
+        m.textContent = 'RPC password copied to clipboard.';
+        m.className = 'toast good';
+      } catch (_) {
+        m.textContent = 'Select and copy the password from the table above.';
+        m.className = 'toast';
+      }
+    });
+
+    refresh(false);
+    schedulePolling();
+  </script>
+</body>
+</html>

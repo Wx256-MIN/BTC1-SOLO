@@ -1,0 +1,46 @@
+version: "3.7"
+services:
+  app_proxy:
+    environment:
+      APP_HOST: wx256-min-btc-lite-dashboard
+      APP_PORT: 21002
+      PROXY_AUTH_ADD: "true"
+    networks: [btc-lite-internal]
+  wx256-min-btc-lite-node:
+    user: "0:0"
+    image: ghcr.io/wx256-min/btc-lite:edge
+    restart: unless-stopped
+    stop_grace_period: 3m
+    command: ["/usr/local/bin/start-node"]
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/config:/config
+    networks: [btc-lite-internal, umbrel_main_network]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/node-health"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+  wx256-min-btc-lite-dashboard:
+    user: "0:0"
+    image: ghcr.io/wx256-min/btc-lite:edge
+    restart: unless-stopped
+    command: ["/usr/local/bin/start-dashboard"]
+    volumes:
+      - ${APP_DATA_DIR}/config:/config
+    networks: [btc-lite-internal]
+    depends_on: [wx256-min-btc-lite-node]
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+networks:
+  btc-lite-internal:
+    driver: bridge
+  umbrel_main_network:
+    external: true

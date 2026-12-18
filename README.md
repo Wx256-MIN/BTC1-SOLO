@@ -1,9 +1,10 @@
-# Bitcoin Purity Apps for UmbrelOS
+# Wx256 MIN Apps for UmbrelOS
 
-Community App Store (`Wx256 MIN`) providing two companion apps for Bitcoin Purity on UmbrelOS 1.7.4:
+Community App Store (`Wx256 MIN`) providing three apps on UmbrelOS 1.7.4:
 
 1. **Bitcoin Purity Node** (`wx256-min-btc1-solo`) — Independent Bitcoin Purity full-node app (`v1.2.1` upstream) with live dashboard and configurable pruning.
-2. **Bitcoin Purity Mining Pool** (`wx256-min-btc1-pool`) — Self-hosted Stratum V1 solo & private mining pool that connects to your Bitcoin Purity Node via RPC (no duplicate blockchain download).
+2. **Bitcoin Purity Mining Pool** (`wx256-min-btc1-pool`) — Self-hosted Stratum V1 solo & private mining pool that connects to your node via RPC (no duplicate blockchain download).
+3. **Bitcoin Core Lite** (`wx256-min-btc-lite`) — Bitcoin Core (`v32.1`) node tuned for pruning (`2 GB` default, down to `550 MiB`), low-end RAM/CPU devices (`768M` container cap, `dbcache=96`, `par=1`), and zero home-network impact (`listen=0`, `maxconnections=5`, `maxuploadtarget=50`, `natpmp=0`, `onlynet=ipv4`).
 
 ## Community App Store
 Add `https://github.com/Wx256-MIN/BTC1-SOLO` under **App Store → ⋯ → Community App Stores**, then open **Wx256 MIN**.
@@ -21,6 +22,12 @@ Add `https://github.com/Wx256-MIN/BTC1-SOLO` under **App Store → ⋯ → Commu
 - Supports a default pool payout address (`bc1...`, `1...`, `3...`) as well as optional per-worker addresses (`<address>.worker`).
 - Live dashboard on port `21001` showing pool hashrate, active workers, accepted/rejected shares, best difficulty and found blocks.
 - AMD64 and ARM64 images (`ghcr.io/wx256-min/btc1-pool`).
+
+## What Bitcoin Core Lite runs
+- Official Bitcoin Core v32.1 (`bitcoind` + `bitcoin-cli`) verified by SHA-256 checksum during Docker build.
+- Default `prune=2048` (2 GB), `dbcache=96`, `maxmempool=32`, `par=1`, `disablewallet=1`, and `768M` node memory limit.
+- Strict network isolation: `listen=0` (outbound-only), `onlynet=ipv4`, `natpmp=0`, `discover=0`, `listenonion=0`, `maxconnections=5`, `maxuploadtarget=50` MiB/day, plus an optional `blocksonly=1` toggle in the dashboard (port `21002`).
+- AMD64 and ARM64 images (`ghcr.io/wx256-min/btc-lite`).
 
 ## Quick setup
 1. Install and sync **Bitcoin Purity Node**.

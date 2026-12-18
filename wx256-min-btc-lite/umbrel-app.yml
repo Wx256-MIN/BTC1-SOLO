@@ -1,0 +1,17 @@
+manifestVersion: 1
+id: wx256-min-btc-lite
+category: bitcoin
+name: Bitcoin Core Lite
+version: "0.1.0"
+tagline: Ultra-pruned low-resource Bitcoin Core node
+icon: https://raw.githubusercontent.com/Wx256-MIN/BTC1-SOLO/main/wx256-min-btc-lite/icon.svg
+description: Bitcoin Core v32.1 full node tuned for low-end devices and minimal home-network impact. Defaults to 2 GB pruning, 96 MiB dbcache, 32 MiB mempool, outbound-only IPv4 peers (max 5), no UPnP/NAT-PMP or inbound listening, and a 50 MiB/day upload cap.
+developer: Wx256-MIN
+website: https://bitcoincore.org
+submitter: Wx256-MIN
+submission: https://github.com/Wx256-MIN/BTC1-SOLO
+repo: https://github.com/Wx256-MIN/BTC1-SOLO
+support: https://github.com/Wx256-MIN/BTC1-SOLO/issues
+port: 21002
+gallery: []
+path: ""
