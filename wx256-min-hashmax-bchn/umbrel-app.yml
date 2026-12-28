@@ -1,0 +1,38 @@
+manifestVersion: 1
+id: wx256-min-hashmax-bchn
+category: bitcoin
+name: HashMax Solo (BCHN)
+icon: https://raw.githubusercontent.com/Wx256-MIN/BTC1-SOLO/main/wx256-min-hashmax-bchn/icon.svg
+version: "0.4.0"
+tagline: Sovereign solo Bitcoin Cash mining — powered by your Bitcoin Cash Node
+description: >-
+  HashMax Solo (BCHN Edition) is a solo Bitcoin Cash mining endpoint adapted from
+  HashMaximizerHQ/hashmax-solo to connect directly to your existing Umbrel Bitcoin Cash
+  Node (BCHN) app — no duplicate BCH node or blockchain download required. Point your
+  SHA-256 miners (Bitaxe, NerdQaxe, Antminer, any Stratum V1 ASIC) at it, and mine BCH
+  directly to your own address. If your hardware finds a block, the reward is paid straight
+  from the coinbase, non-custodially.
+
+
+  A flat 0.5% of found-block rewards supports HashMaximizer tracker and development —
+  your miners keep 99.5%. No pool, no middleman, no account.
+
+
+  Requires the Bitcoin Cash Node app to be installed on your Umbrel.
+developer: HashMaximizer / Wx256-MIN
+website: https://rayyork.com
+dependencies:
+  - bitcoin-cash-node
+repo: https://github.com/Wx256-MIN/BTC1-SOLO
+support: https://github.com/Wx256-MIN/BTC1-SOLO/issues
+port: 3335
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Wx256-MIN
+submission: https://github.com/Wx256-MIN/BTC1-SOLO
+releaseNotes: >-
+  0.4.0 — Adapted for Umbrel Bitcoin Cash Node (BCHN): removed the bundled bitcoind
+  container and wired JSON-RPC directly to Umbrel's installed bitcoin-cash-node app
+  over umbrel_main_network.

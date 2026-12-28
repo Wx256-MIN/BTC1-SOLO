@@ -1,0 +1,43 @@
+version: "3.7"
+
+# HashMax Solo (BCHN Edition) connects directly to your existing Umbrel
+# Bitcoin Cash Node (bitcoin-cash-node) over umbrel_main_network — no bundled
+# BCH node or duplicate blockchain storage is required.
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: wx256-min-hashmax-bchn-server
+      APP_PORT: 3335
+      PROXY_AUTH_ADD: "true"
+    networks: [hashmax-bchn-internal]
+
+  wx256-min-hashmax-bchn-server:
+    image: ghcr.io/wx256-min/hashmax-bchn:edge
+    restart: unless-stopped
+    stop_grace_period: 1m
+    environment:
+      # Connects to Umbrel's Bitcoin Cash Node (BCHN) app via exported env vars
+      HM_NODE_RPC: "http://${APP_BITCOIN_CASH_NODE_NODE_IP:-10.21.21.50}:${APP_BITCOIN_CASH_NODE_RPC_PORT:-8332}"
+      HM_RPC_USER: "${APP_BITCOIN_CASH_NODE_RPC_USER:-umbrel}"
+      HM_RPC_PASS: "${APP_BITCOIN_CASH_NODE_RPC_PASS:-}"
+      # Payout + fee
+      HM_PAYOUT: "bitcoincash:qz77cjrze0wedrfqfzw4zwxwfx6x9x47250577ux3z"
+      HM_FEE_ADDR: "bitcoincash:qz77cjrze0wedrfqfzw4zwxwfx6x9x47250577ux3z"
+      HM_FEE_BPS: "50"
+      # Stratum / status
+      HM_STRATUM_PORT: "3334"
+      HM_STATUS_PORT: "3335"
+      # Persistent state (leaderboard profile, secret, MRR credentials)
+      HM_STATE_DIR: "/state"
+    volumes:
+      - ${APP_DATA_DIR}/data/state:/state
+    ports:
+      - "3334:3334"
+    networks: [hashmax-bchn-internal, umbrel_main_network]
+
+networks:
+  hashmax-bchn-internal:
+    driver: bridge
+  umbrel_main_network:
+    external: true
