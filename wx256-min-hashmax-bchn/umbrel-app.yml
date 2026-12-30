@@ -3,7 +3,7 @@ id: wx256-min-hashmax-bchn
 category: bitcoin
 name: HashMax Solo (BCHN)
 icon: https://raw.githubusercontent.com/Wx256-MIN/BTC1-SOLO/main/wx256-min-hashmax-bchn/icon.svg
-version: "0.4.0"
+version: "0.4.1"
 tagline: Sovereign solo Bitcoin Cash mining — powered by your Bitcoin Cash Node
 description: >-
   HashMax Solo (BCHN Edition) is a solo Bitcoin Cash mining endpoint adapted from
@@ -25,7 +25,7 @@ dependencies:
   - bitcoin-cash-node
 repo: https://github.com/Wx256-MIN/BTC1-SOLO
 support: https://github.com/Wx256-MIN/BTC1-SOLO/issues
-port: 3335
+port: 21003
 gallery: []
 path: ""
 defaultUsername: ""
@@ -33,6 +33,7 @@ defaultPassword: ""
 submitter: Wx256-MIN
 submission: https://github.com/Wx256-MIN/BTC1-SOLO
 releaseNotes: >-
+  0.4.1 — Changed live dashboard port from 3335 to 21003 to align with Wx256 MIN app ports.
   0.4.0 — Adapted for Umbrel Bitcoin Cash Node (BCHN): removed the bundled bitcoind
   container and wired JSON-RPC directly to Umbrel's installed bitcoin-cash-node app
   over umbrel_main_network.

@@ -6,5 +6,5 @@ RUN npm install --omit=dev
 COPY hashmax-bchn/src/ ./src/
 COPY hashmax-bchn/tsconfig.json ./
 RUN mkdir -p /state
-EXPOSE 3334 3335
+EXPOSE 3334 21003
 CMD ["npm", "start"]

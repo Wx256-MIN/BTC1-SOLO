@@ -8,7 +8,7 @@ services:
   app_proxy:
     environment:
       APP_HOST: wx256-min-hashmax-bchn-server
-      APP_PORT: 3335
+      APP_PORT: 21003
       PROXY_AUTH_ADD: "true"
     networks: [hashmax-bchn-internal]
 
@@ -27,7 +27,7 @@ services:
       HM_FEE_BPS: "50"
       # Stratum / status
       HM_STRATUM_PORT: "3334"
-      HM_STATUS_PORT: "3335"
+      HM_STATUS_PORT: "21003"
       # Persistent state (leaderboard profile, secret, MRR credentials)
       HM_STATE_DIR: "/state"
     volumes:

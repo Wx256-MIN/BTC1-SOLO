@@ -33,7 +33,7 @@ Add `https://github.com/Wx256-MIN/BTC1-SOLO` under **App Store → ⋯ → Commu
 ## What HashMax Solo (BCHN) runs
 - Adapted from `HashMaximizerHQ/hashmax-solo` with the bundled `bitcoind` service removed.
 - Connects directly to Umbrel's installed **Bitcoin Cash Node** (`bitcoin-cash-node`) app via `APP_BITCOIN_CASH_NODE_*` over `umbrel_main_network`.
-- Stratum V1 server on port `3334` and live dashboard on port `3335` (`0.5%` coinbase fee split, VarDiff, BIP-320 version rolling, CashAddr per-worker payout, MiningRigRentals integration).
+- Stratum V1 server on port `3334` and live dashboard on port `21003` (`0.5%` coinbase fee split, VarDiff, BIP-320 version rolling, CashAddr per-worker payout, MiningRigRentals integration).
 - AMD64 and ARM64 images (`ghcr.io/wx256-min/hashmax-bchn`).
 
 ## Quick setup

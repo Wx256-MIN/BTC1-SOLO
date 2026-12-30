@@ -10,7 +10,7 @@
 //   HM_FEE_ADDR     bitcoincash:q...         our fee address (gets 0.5%)
 //   HM_FEE_BPS      50                       fee basis points (50 = 0.50%)
 //   HM_STRATUM_PORT 3334                     stratum listen port
-//   HM_STATUS_PORT  3335                     status web page port
+//   HM_STATUS_PORT  21003                    status web page port
 //   HM_INITIAL_DIFF 65536                    starting share difficulty (auto-ramp tunes it)
 //   HM_VARDIFF      1                        1=on, 0=off
 //   HM_TARGET_SHARE_SEC 12                   auto-ramp aim: ~1 advertised share this often
@@ -670,7 +670,7 @@ async function main() {
   const rpc = new RpcClient(nodeRpc, env('HM_RPC_USER', 'bchn')!, env('HM_RPC_PASS', '')!, env('HM_RPC_WALLET'))
   const feeBps = Number(env('HM_FEE_BPS', '50'))
   const stratumPort = Number(env('HM_STRATUM_PORT', '3334'))
-  const statusPort = Number(env('HM_STATUS_PORT', '3335'))
+  const statusPort = Number(env('HM_STATUS_PORT', '21003'))
 
   console.log(`HashMax Solo — connecting to node ${nodeRpc} …`)
   const minerScript = await retry('resolve payout', () => scriptForAddress(rpc, payout))
