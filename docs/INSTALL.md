@@ -3,7 +3,7 @@
 A node-only Bitcoin Purity full-node app. DATUM, Stratum, mining pools, wallet and payout functions are deliberately excluded.
 
 ## Install
-Add `https://github.com/Wx256-MIN/BTC1-SOLO` in Umbrel → App Store → Community App Stores, then open Wx256 MIN and install **Bitcoin Purity Node**.
+Add `https://github.com/Wx256-MIN/Wx256-MIN-Community-App-Store` in Umbrel → App Store → Community App Stores, then open Wx256 MIN and install **Bitcoin Purity Node**.
 
 ## Pruning and storage
 Open the dashboard's **Storage & pruning** section and choose:

@@ -8,7 +8,7 @@ description: Bitcoin Purity full node with native DATUM Stratum V1 solo mining a
 developer: Wx256-MIN
 website: https://bitcoinpurity.org
 dependencies: []
-repo: https://github.com/Wx256-MIN/BTC1-SOLO
-support: https://github.com/Wx256-MIN/BTC1-SOLO/issues
+repo: https://github.com/Wx256-MIN/Wx256-MIN-Community-App-Store
+support: https://github.com/Wx256-MIN/Wx256-MIN-Community-App-Store/issues
 port: 21000
 gallery: []

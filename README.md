@@ -9,7 +9,7 @@ Community App Store (`Wx256 MIN`) providing five apps on UmbrelOS 1.7.4:
 5. **Tarcoin Mining Pool** (`wx256-min-tarcoin-pool`) — Optimized solo & private Tarcoin Stratum V1 mining pool connecting directly to your Tarcoin Node via RPC (no duplicate blockchain download, zero Redis).
 
 ## Community App Store
-Add `https://github.com/Wx256-MIN/BTC1-SOLO` under **App Store → ⋯ → Community App Stores**, then open **Wx256 MIN**.
+Add `https://github.com/Wx256-MIN/Wx256-MIN-Community-App-Store` under **App Store → ⋯ → Community App Stores**, then open **Wx256 MIN**.
 
 ## What Bitcoin Purity Node runs
 - Bitcoin Purity upstream v1.2.1.
