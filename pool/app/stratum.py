@@ -26,7 +26,7 @@ from .bitcoin_addr import (
     hash_to_difficulty,
 )
 from .rpc import BitcoinRPC, RPCError
-from .storage import PoolConfig, PoolStore
+from .storage import PoolConfig, PoolStore, WORKER_IDLE_TIMEOUT_SECONDS
 
 LOG = logging.getLogger("btc1pool.stratum")
 
@@ -210,6 +210,7 @@ class StratumPoolServer:
         self._stop_event = asyncio.Event()
         self._wake_template_event = asyncio.Event()
         self._consecutive_rpc_errors = 0
+        self.worker_idle_timeout_seconds = WORKER_IDLE_TIMEOUT_SECONDS
         self._node_state: dict[str, Any] = {
             "connected": False,
             "gbt_ready": False,
@@ -353,10 +354,32 @@ class StratumPoolServer:
             "connections": net.get("connections", 0),
         }
 
+    def _evict_idle_sessions(self, now: float | None = None) -> int:
+        ts = time.time() if now is None else now
+        cutoff = ts - self.worker_idle_timeout_seconds
+        evicted = 0
+        for sid, session in list(self._sessions.items()):
+            last_activity = session.last_share_at if session.last_share_at > 0 else session.connected_at
+            if last_activity < cutoff:
+                LOG.info(
+                    "Removing idle worker %s (no share for %.0fs)",
+                    session.worker_name or session.peer,
+                    ts - last_activity,
+                )
+                self._sessions.pop(sid, None)
+                session.writer.close()
+                evicted += 1
+        return evicted
+
     async def _node_poll_loop(self) -> None:
         info_tick = 0
         while not self._stop_event.is_set():
             try:
+                self._evict_idle_sessions()
+                if info_tick % 12 == 0:
+                    await asyncio.to_thread(
+                        self.store.prune_inactive_workers, self.worker_idle_timeout_seconds
+                    )
                 if info_tick % 4 == 0:
                     chain = await self._rpc.get_blockchain_info()
                     net = await self._rpc.get_network_info()

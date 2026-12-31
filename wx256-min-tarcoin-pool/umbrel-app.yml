@@ -2,7 +2,7 @@ manifestVersion: 1
 id: wx256-min-tarcoin-pool
 category: bitcoin
 name: Tarcoin Mining Pool
-version: "0.1.0"
+version: "0.1.1"
 tagline: Optimized solo & private Tarcoin Stratum V1 pool
 icon: https://raw.githubusercontent.com/Wx256-MIN/Wx256-MIN-Community-App-Store/main/wx256-min-tarcoin-pool/icon.svg
 description: Optimized self-hosted Stratum V1 solo and private mining pool for Tarcoin (TAR). Connects directly to your Tarcoin Node over JSON-RPC (port 19332) with no duplicate blockchain download, serves Stratum V1 on port 3334 with GBT long-polling, VarDiff, and BIP-320 version rolling, persists stats with batched SQLite WAL writes (zero Redis), and submits solved blocks with non-custodial payouts directly to your tar1 or T address.

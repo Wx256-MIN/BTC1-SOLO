@@ -442,6 +442,72 @@ class TestConnectionResilience(unittest.IsolatedAsyncioTestCase):
                     await task
                 store.close()
 
+    async def test_idle_workers_removed_after_15min(self) -> None:
+        import time
+
+        from app.storage import WORKER_IDLE_TIMEOUT_SECONDS
+        from app.stratum import MinerSession
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = PoolStore(data_dir=tmpdir)
+            pool = StratumPoolServer(store)
+            try:
+                self.assertEqual(WORKER_IDLE_TIMEOUT_SECONDS, 900.0)
+                store.record_share("active.rig", "ua", "bc1qactive", True, 1.0, 2.0)
+                store.record_share("stale.rig", "ua", "bc1qstale", True, 1.0, 2.0)
+                store.record_share("never.rig", "ua", "bc1qnever", False, 1.0, 0.0)
+                old_ts = time.time() - 901.0
+                with store._lock, store._conn:
+                    store._conn.execute(
+                        "UPDATE workers SET last_share_at = ?, last_seen_at = ? WHERE name = ?",
+                        (old_ts, old_ts, "stale.rig"),
+                    )
+                    store._conn.execute(
+                        "UPDATE workers SET last_seen_at = ? WHERE name = ?",
+                        (old_ts, "never.rig"),
+                    )
+
+                snap = store.get_snapshot()
+                names = [w["name"] for w in snap["workers"]]
+                self.assertEqual(names, ["active.rig"])
+                # Lifetime pool stats stay intact
+                self.assertEqual(snap["stats"]["accepted_shares"], 2)
+                self.assertEqual(snap["stats"]["rejected_shares"], 1)
+
+                class FakeWriter:
+                    def __init__(self) -> None:
+                        self.closed = False
+
+                    def close(self) -> None:
+                        self.closed = True
+
+                w_old = FakeWriter()
+                w_fresh = FakeWriter()
+                w_idle_new = FakeWriter()
+                now = time.time()
+                pool._sessions[1] = MinerSession(
+                    session_id=1, extranonce1=b"\x00\x00\x00\x01", extranonce1_hex="00000001",
+                    peer="127.0.0.1:1", writer=w_old, authorized=True, worker_name="stale.rig",
+                    connected_at=now - 1800.0, last_share_at=now - 901.0,
+                )
+                pool._sessions[2] = MinerSession(
+                    session_id=2, extranonce1=b"\x00\x00\x00\x02", extranonce1_hex="00000002",
+                    peer="127.0.0.1:2", writer=w_idle_new, authorized=True, worker_name="never.rig",
+                    connected_at=now - 901.0, last_share_at=0.0,
+                )
+                pool._sessions[3] = MinerSession(
+                    session_id=3, extranonce1=b"\x00\x00\x00\x03", extranonce1_hex="00000003",
+                    peer="127.0.0.1:3", writer=w_fresh, authorized=True, worker_name="active.rig",
+                    connected_at=now - 1800.0, last_share_at=now - 10.0,
+                )
+                self.assertEqual(pool._evict_idle_sessions(now), 2)
+                self.assertTrue(w_old.closed)
+                self.assertTrue(w_idle_new.closed)
+                self.assertFalse(w_fresh.closed)
+                self.assertEqual(list(pool._sessions.keys()), [3])
+            finally:
+                store.close()
+
 
 if __name__ == "__main__":
     unittest.main()

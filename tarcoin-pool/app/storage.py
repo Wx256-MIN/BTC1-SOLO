@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 SHARE_EVENT_RETENTION_SECONDS = 86400.0  # 24 hours
+WORKER_IDLE_TIMEOUT_SECONDS = 900.0  # Remove workers with no share for 15 minutes
 PRUNE_INTERVAL_SECONDS = 300.0
 
 
@@ -415,11 +416,38 @@ class PoolStore:
                     (height, block_hash, worker, payout_address, reward_sats, status, error, time.time()),
                 )
 
+    def prune_inactive_workers(
+        self, max_idle_seconds: float = WORKER_IDLE_TIMEOUT_SECONDS
+    ) -> int:
+        """Flush pending shares and delete workers idle longer than max_idle_seconds."""
+        cutoff = time.time() - max_idle_seconds
+        with self._lock:
+            if self._pending_dirty:
+                self._flush_pending_locked()
+            with self._conn:
+                cur = self._conn.execute(
+                    """
+                    DELETE FROM workers
+                    WHERE (CASE WHEN last_share_at > 0 THEN last_share_at ELSE last_seen_at END) < ?
+                    """,
+                    (cutoff,),
+                )
+                return cur.rowcount
+
     def get_snapshot(self, flush: bool = True) -> dict[str, Any]:
         now = time.time()
+        idle_cutoff = now - WORKER_IDLE_TIMEOUT_SECONDS
         with self._lock:
             if flush and self._pending_dirty:
                 self._flush_pending_locked()
+            with self._conn:
+                self._conn.execute(
+                    """
+                    DELETE FROM workers
+                    WHERE (CASE WHEN last_share_at > 0 THEN last_share_at ELSE last_seen_at END) < ?
+                    """,
+                    (idle_cutoff,),
+                )
             stats = dict(
                 self._conn.execute("SELECT * FROM pool_stats WHERE id = 1").fetchone()
             )
