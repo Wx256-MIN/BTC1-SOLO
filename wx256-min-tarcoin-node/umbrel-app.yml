@@ -1,0 +1,18 @@
+manifestVersion: 1
+id: wx256-min-tarcoin-node
+category: bitcoin
+name: Tarcoin Node
+version: "0.1.0"
+tagline: Independent Tarcoin v2.0.0 SHA256d full node
+icon: https://raw.githubusercontent.com/Wx256-MIN/BTC1-SOLO/main/wx256-min-tarcoin-node/icon.svg
+description: Tarcoin (TAR) v2.0.0 Layer-1 SHA256d full node with a live dark glassmorphism telemetry dashboard, configurable full archival or pruned storage, optional txindex, and private Umbrel-network JSON-RPC access (ports 19333 P2P / 19332 RPC). No built-in wallet.
+developer: Wx256-MIN
+website: https://tarcoin.org
+submitter: Wx256-MIN
+submission: https://github.com/Wx256-MIN/BTC1-SOLO
+repo: https://github.com/Wx256-MIN/BTC1-SOLO
+support: https://github.com/Wx256-MIN/BTC1-SOLO/issues
+port: 21003
+gallery:
+  - https://raw.githubusercontent.com/Wx256-MIN/BTC1-SOLO/main/wx256-min-tarcoin-node/gallery/1.png
+path: ""

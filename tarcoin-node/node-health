@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+tarcoin-cli -conf=/config/tarcoin.conf -datadir=/data getblockchaininfo >/dev/null

@@ -1,0 +1,46 @@
+version: "3.7"
+services:
+  app_proxy:
+    environment:
+      APP_HOST: wx256-min-tarcoin-dashboard
+      APP_PORT: 21003
+      PROXY_AUTH_ADD: "true"
+    networks: [tarcoin-internal]
+  wx256-min-tarcoin-node:
+    user: "0:0"
+    image: ghcr.io/wx256-min/tarcoin-node:edge
+    restart: unless-stopped
+    stop_grace_period: 3m
+    command: ["/usr/local/bin/start-node"]
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/config:/config
+    networks: [tarcoin-internal, umbrel_main_network]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/node-health"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+  wx256-min-tarcoin-dashboard:
+    user: "0:0"
+    image: ghcr.io/wx256-min/tarcoin-node:edge
+    restart: unless-stopped
+    command: ["/usr/local/bin/start-dashboard"]
+    volumes:
+      - ${APP_DATA_DIR}/config:/config
+    networks: [tarcoin-internal]
+    depends_on: [wx256-min-tarcoin-node]
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+networks:
+  tarcoin-internal:
+    driver: bridge
+  umbrel_main_network:
+    external: true
